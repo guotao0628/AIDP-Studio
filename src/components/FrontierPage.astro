@@ -1,0 +1,76 @@
+---
+import ColumnPage from './ColumnPage.astro';
+import { pick } from '../data/book';
+import { frontierArticles } from '../data/frontier';
+import { frontierTracks } from '../data/platform';
+
+const { en = false } = Astro.props as { en?: boolean };
+const locale = en ? 'en' : 'zh';
+const t = (zh: string, english: string) => (en ? english : zh);
+---
+
+<ColumnPage
+  en={en}
+  page="frontier"
+  title={t('前沿研究 · Agentic AI 设计模式', 'Frontier research · Agentic AI Design Patterns')}
+  description={t('Agentic AI 设计模式前沿研究栏目：持续讨论模式演进、系统实践、评估与治理。', 'Frontier research on Agentic AI design patterns, covering evolution, system practice, evaluation and governance.')}
+  eyebrow={t('AGENTIC AI · FRONTIER RESEARCH', 'AGENTIC AI · FRONTIER RESEARCH')}
+  heading={t('把技术变化沉淀为可复用的设计语言', 'Turn technical change into reusable design language')}
+  lede={t('这里不是新闻流，而是围绕模式、证据、边界与责任持续整理的专题栏目。每篇文章都应能回到系统设计与工程判断。', 'This is not a news feed. It is a curated column on patterns, evidence, boundaries and responsibility, with every note returning to system design and engineering judgment.')}
+  meta={t('持续更新 · 专题文章 · 可回溯', 'Continuously updated · essays · traceable')}
+>
+  <section class="column-section frontier-method-section">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('EDITORIAL SYSTEM', 'EDITORIAL SYSTEM')}</p>
+        <h2>{t('三条研究主线', 'Three research tracks')}</h2>
+      </div>
+      <p>{t('前沿内容按研究主线组织，避免把单个工具或短期热点当作设计方法。', 'Frontier content is organized by research tracks instead of treating individual tools or short-term trends as methods.')}</p>
+    </div>
+    <div class="frontier-track-grid">
+      {frontierTracks.map((track) => (
+        <article class="frontier-track-card">
+          <span>{track.index}</span>
+          <h3>{pick(track.title, locale)}</h3>
+          <p>{pick(track.summary, locale)}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="column-section frontier-articles-section" id="frontier-articles">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('FRONTIER ARTICLES', 'FRONTIER ARTICLES')}</p>
+        <h2>{t('专题文章', 'Research notes')}</h2>
+      </div>
+      <p>{t('文章会随官网迭代增加；当前内容先建立统一的分析框架。', 'More notes will be added as the site evolves; the first set establishes a shared analytical frame.')}</p>
+    </div>
+    <div class="frontier-article-list">
+      {frontierArticles.map((article) => (
+        <article class="frontier-article" id={`article-${article.slug}`} data-reveal>
+          <header class="frontier-article-head">
+            <div>
+              <span class="frontier-article-kind">{pick(article.kind, locale)}</span>
+              <h2>{pick(article.title, locale)}</h2>
+            </div>
+            <div class="frontier-article-meta">
+              <span>{pick(article.status, locale)}</span>
+              <span>{pick(article.updated, locale)}</span>
+              <span>{pick(article.readTime, locale)}</span>
+            </div>
+          </header>
+          <p class="frontier-article-summary">{pick(article.summary, locale)}</p>
+          <div class="frontier-article-body">
+            {article.sections.map((section) => (
+              <section>
+                <h3>{pick(section.title, locale)}</h3>
+                {section.paragraphs.map((paragraph) => <p>{pick(paragraph, locale)}</p>)}
+              </section>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</ColumnPage>

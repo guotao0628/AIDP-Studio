@@ -1,0 +1,307 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FlowDiagram from '../components/FlowDiagram.astro';
+import PatternExplorer from '../components/PatternExplorer.vue';
+import { audiences, book, expertRecommendations, parts, patternFamilies, pick, recommendationPreface } from '../data/book';
+import { frontierTracks, platformChannels, studioModules } from '../data/platform';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: undefined }, props: { en: false } },
+    { params: { lang: 'en' }, props: { en: true } },
+  ];
+}
+
+const { en } = Astro.props as { en: boolean };
+const locale = en ? 'en' : 'zh';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const t = (zh: string, english: string) => (en ? english : zh);
+const description = t(
+  'Agentic AI 设计模式官网：介绍清华大学出版社译著《大模型设计模式》，持续更新前沿技术，并规划 AIDP Studio 桌面端、CLI 与第三方库。',
+  'The official Agentic AI Design Patterns site: a published translation, a living frontier of practice and the planned AIDP Studio workbench.',
+);
+---
+
+<BaseLayout
+  en={en}
+  page="home"
+  title={en ? 'Agentic AI Design Patterns · LLM Design Patterns' : 'Agentic AI 设计模式官网 · 大模型设计模式'}
+  description={description}
+>
+  <section class="hero-section" id="book">
+    <div class="hero-grid wrap">
+      <div class="hero-copy" data-reveal>
+        <p class="eyebrow hero-eyebrow">{t('Agentic AI 设计模式 · 官方网站', 'Agentic AI Design Patterns · Official site')}</p>
+        <h1 class:list={['hero-title', { chinese: !en }]}>{t('大模型', 'LLM')} <span>{t('设计模式', 'Design Patterns')}</span></h1>
+        <p class="hero-slogan">{book.slogan[locale]}</p>
+        <p class="hero-subtitle">{t('一本译著 · 一条技术演进路径 · 一个实践工作台', 'A published translation · a living frontier · a practice workbench')}</p>
+        <p class="hero-lede">
+          {t(
+            '这里是《大模型设计模式》中文译著的宣传与延伸官网：从书中的系统方法出发，持续追踪 Agentic AI 前沿技术，并把阅读、实验与工程实践连接起来。',
+            'The official companion to the Chinese translation of LLM Design Patterns: a place to follow the Agentic AI frontier and connect reading with experiments and engineering practice.',
+          )}
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#mission">{t('了解官网定位', 'See the site mission')}</a>
+          <a class="button button-ghost" href={`${base}${en ? 'en/' : ''}book/`}>{t('浏览出版版目录', 'Explore the published contents')}</a>
+        </div>
+        <div class="hero-stats" aria-label={t('官网方向', 'Site directions')}>
+          <div><strong>478</strong><span>{t('出版版页数', 'published pages')}</span></div>
+          <div><strong>30</strong><span>{t('书中章节', 'book chapters')}</span></div>
+          <div><strong>3</strong><span>{t('Studio 形态', 'Studio surfaces')}</span></div>
+        </div>
+      </div>
+      <div class="hero-art" data-reveal>
+        <div class="hero-art-glow"></div>
+        <FlowDiagram />
+        <div class="cover-frame">
+          <img src={base + 'cover-front.png'} alt={t('《大模型设计模式》书封正面', 'Front cover of LLM Design Patterns')} />
+        </div>
+        <p class="art-caption">{t('数据 · 模型 · 评估 · 知识 · 行动', 'data · models · evaluation · knowledge · action')}</p>
+        <div class="hero-status-card">
+          <span>{t('官网状态', 'SITE STATUS')}</span>
+          <strong>{t('已出版 · 持续演进', 'Published · continuously evolving')}</strong>
+          <small>{t('书是起点，实践会继续生长。', 'The book is the starting point; the practice keeps growing.')}</small>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll wrap"><span>{t('继续向下阅读', 'Scroll to explore')}</span><i></i></div>
+  </section>
+
+  <section class="mission-section wrap" id="mission">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow">{t('ONE SITE · THREE ROLES', 'ONE SITE · THREE ROLES')}</p>
+        <h2>{t('一本译著，正在长成一个实践入口', 'A published translation becoming a practice gateway')}</h2>
+      </div>
+      <p>{t('官网承担三件事：介绍已经出版的译著，沉淀持续更新的 Agentic AI 前沿，以及为 AIDP Studio 的开发建立公开入口。', 'The site has three roles: introduce the published translation, collect a living Agentic AI frontier, and open the path toward AIDP Studio.')}</p>
+    </div>
+    <div class="channel-grid">
+      {platformChannels.map((channel) => (
+        <article class:list={['channel-card', channel.tone]} data-reveal>
+          <div class="channel-card-top">
+            <span>{channel.index}</span>
+            <span class="channel-status">{pick(channel.status, locale)}</span>
+          </div>
+          <p class="channel-label">{pick(channel.label, locale)}</p>
+          <h3>{pick(channel.title, locale)}</h3>
+          <p class="channel-summary">{pick(channel.summary, locale)}</p>
+          <a class="channel-link" href={channel.href.startsWith('#') ? channel.href : `${base}${en ? 'en/' : ''}${channel.href}`}>{pick(channel.action, locale)}</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="system-section" id="patterns">
+    <div class="wrap">
+      <div class="section-heading" data-reveal>
+        <div>
+          <p class="eyebrow">{t('THE SYSTEM MAP', 'THE SYSTEM MAP')}</p>
+          <h2>{t('六类模式，串成一条完整链路', 'Six pattern families, one connected path')}</h2>
+        </div>
+        <p>{t('每一类模式都回答一个工程问题：输入从哪里来、能力如何形成、质量如何判断，以及系统如何走向行动。', 'Each family answers an engineering question: where input comes from, how capability forms, how quality is judged and how a system acts.')}</p>
+      </div>
+      <div class="system-board" data-reveal>
+        <div class="system-board-top">
+          <span>LLM DESIGN SYSTEM</span>
+          <span>{t('从数据到行动', 'FROM DATA TO ACTION')}</span>
+        </div>
+        <div class="family-grid">
+          {patternFamilies.map((family, index) => (
+            <article class:list={['family-card', family.tone, { featured: index === 5 }]}>
+              <div class="family-top"><span>{family.index}</span><span class="family-signal"></span></div>
+              <h3>{pick(family, locale)}</h3>
+              <p>{[
+                t('把原始数据变成可训练材料。', 'Turn raw data into training material.'),
+                t('在成本、规模与质量之间找到平衡。', 'Balance cost, scale and quality.'),
+                t('让质量、风险和偏差能够被解释。', 'Make quality, risk and bias legible.'),
+                t('把复杂问题拆成可执行的推理路径。', 'Break hard problems into executable reasoning paths.'),
+                t('让外部知识进入上下文并可被评估。', 'Bring external knowledge into context and evaluate it.'),
+                t('让系统能够自主决策、使用工具并行动。', 'Let systems decide, use tools and act.'),
+              ][index]}</p>
+              <span class="family-arrow" aria-hidden="true">+</span>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="studio-section" id="studio">
+    <div class="wrap">
+      <div class="studio-intro" data-reveal>
+        <div>
+          <p class="eyebrow">AIDP STUDIO · ROADMAP</p>
+          <h2>{t('让设计模式从书页走进实验', 'Move design patterns from pages into experiments')}</h2>
+        </div>
+        <div class="studio-intro-copy">
+          <span class="roadmap-badge">{t('规划中', 'IN PLANNING')}</span>
+          <p>{t('AIDP Studio 将围绕读者的学习路径，逐步开发桌面端、CLI 和第三方库，让 Agentic AI 设计模式能够被观察、实验、比较和复用。', 'AIDP Studio is planned as a desktop app, CLI and library ecosystem that lets readers observe, experiment with, compare and reuse Agentic AI design patterns.')}</p>
+        </div>
+      </div>
+
+      <div class="studio-board" data-reveal>
+        <div class="studio-board-head">
+          <span>{t('产品路线', 'PRODUCT PATH')}</span>
+          <span>{t('理解 → 实验 → 集成', 'UNDERSTAND → EXPERIMENT → INTEGRATE')}</span>
+        </div>
+        <div class="studio-module-grid">
+          {studioModules.map((module) => (
+            <article class="studio-module">
+              <span class="studio-module-index">{module.index}</span>
+              <p class="studio-module-label">{pick(module.label, locale)}</p>
+              <h3>{pick(module.title, locale)}</h3>
+              <p>{pick(module.summary, locale)}</p>
+            </article>
+          ))}
+        </div>
+        <div class="studio-board-foot">
+          <span>{t('AIDP = Agentic AI Design Patterns', 'AIDP = Agentic AI Design Patterns')}</span>
+          <span>{t('工具服务于理解，理解回到系统设计', 'Tools serve understanding; understanding returns to system design')}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frontier-section wrap" id="frontier">
+    <div class="frontier-heading" data-reveal>
+      <div>
+        <p class="eyebrow">AGENTIC AI · FRONTIER</p>
+        <h2>{t('书之外，继续追踪正在发生的变化', 'Beyond the book, keep tracking what is changing')}</h2>
+      </div>
+      <p>{t('技术会迭代，模式也会演进。官网将把前沿内容组织成可阅读、可验证、可回到工程决策的长期栏目。', 'Technology iterates and patterns evolve. The site will organize frontier notes into a durable stream that readers can study, verify and bring back to engineering decisions.')}</p>
+    </div>
+    <div class="frontier-grid">
+      {frontierTracks.map((track) => (
+        <article class="frontier-card" data-reveal>
+          <span>{track.index}</span>
+          <h3>{pick(track.title, locale)}</h3>
+          <p>{pick(track.summary, locale)}</p>
+        </article>
+      ))}
+    </div>
+    <div class="frontier-note" data-reveal>
+      <span class="frontier-note-mark" aria-hidden="true">+</span>
+      <p>{t('更新原则：把新技术放回模式、证据、边界与责任中讨论。', 'Editorial principle: discuss new technology through patterns, evidence, boundaries and responsibility.')}</p>
+    </div>
+  </section>
+
+  <section class="chapters-wrap wrap" id="chapters">
+    <PatternExplorer parts={parts} locale={locale} client:load />
+
+    <aside class="chapter-guide-footer" aria-labelledby="chapter-guide-title" data-reveal>
+      <div>
+        <p class="eyebrow">{t('PUBLISHED EDITION CONTENTS', 'PUBLISHED EDITION CONTENTS')}</p>
+        <h2 id="chapter-guide-title">{t('带着问题，进入完整目录', 'Enter the complete contents through a question')}</h2>
+        <p>{t('出版版完整目录、章节页码与设计模式索引已集中在图书页面，便于检索和回溯。', 'The complete published contents, page numbers and pattern index are brought together on the book page for search and reference.')}</p>
+      </div>
+      <div class="chapter-guide-actions">
+        <a class="button button-primary" href={`${base}${en ? 'en/' : ''}book/`}>{t('浏览完整目录', 'Explore the full contents')}</a>
+        <a class="text-link" href={`${base}${en ? 'en/' : ''}book/#pattern-index`}>{t('按设计模式查找 →', 'Find a design pattern →')}</a>
+      </div>
+    </aside>
+  </section>
+
+  <section class="audience-section wrap">
+    <div class="audience-card" data-reveal>
+      <div class="audience-copy">
+        <p class="eyebrow">{t('WHO IS IT FOR', 'WHO IS IT FOR')}</p>
+        <h2>{t('给正在把 LLM 做成真实系统的人', 'For people turning LLMs into real systems')}</h2>
+        <p>{t('本书面向参与 LLM 开发、部署或应用的从业者，也适合希望从模型概念走向系统设计的读者。', 'The book is for practitioners involved in LLM development, deployment or application—and readers who want to move from model concepts to system design.')}</p>
+      </div>
+      <div class="audience-list">
+        {audiences.map((audience, index) => (
+          <div class="audience-row"><span>0{index + 1}</span><strong>{pick(audience, locale)}</strong><i>+</i></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="recommendations-section" id="recommendations">
+    <div class="wrap">
+      <div class="section-heading" data-reveal>
+        <div>
+          <p class="eyebrow">{t('INDUSTRY VOICES', 'INDUSTRY VOICES')}</p>
+          <h2>{t('来自行业一线的推荐与推荐序', 'Recommendations from the field')}</h2>
+        </div>
+        <p>{t('四位行业专家从生产实践、系统设计、教学研究与技术演进等角度，分享他们对本书的判断。', 'Four industry voices reflect on the book through production practice, system design, teaching, research and the pace of technical change.')}</p>
+      </div>
+
+      <div class="recommendation-grid">
+        {expertRecommendations.map((recommendation, index) => (
+          <article class="recommendation-card" data-reveal>
+            <div class="recommendation-card-top">
+              <span class="card-index">0{index + 1}</span>
+              <span class="recommendation-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="recommendation-quote">{pick(recommendation.quote, locale)}</p>
+            <footer class="recommendation-attribution">
+              <strong>{recommendation.name}</strong>
+              <span>{pick(recommendation.role, locale)}</span>
+            </footer>
+          </article>
+        ))}
+      </div>
+
+      <article class="preface-card" data-reveal>
+        <div class="preface-heading">
+          <p class="eyebrow">{t('RECOMMENDATION PREFACE', 'RECOMMENDATION PREFACE')}</p>
+          <h3>{pick(recommendationPreface.title, locale)}</h3>
+          <div class="preface-attribution">
+            <strong>{recommendationPreface.author}</strong>
+            <span>{pick(recommendationPreface.role, locale)}</span>
+          </div>
+        </div>
+        <div class="preface-copy">
+          {recommendationPreface.paragraphs[locale].map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </article>
+
+      <p class="recommendation-source">{t('内容根据提供的书稿照片整理，正式出版物中的排版与标点以出版版本为准。', 'Transcribed and edited from the supplied book-page photographs; the published edition remains authoritative for layout and punctuation.')}</p>
+
+      <div class="companion-banner" data-reveal>
+        <div>
+          <p class="eyebrow">{t('BONUS & COMPANION MATERIAL', 'BONUS & COMPANION MATERIAL')}</p>
+          <h3>{t('《Agentic AI设计模式指南》配套资料已上线', 'The Agentic AI Design Patterns companion is available')}</h3>
+          <p>{t('这是《大模型设计模式》的附赠和配套资料，适合在阅读本书后继续学习智能体系统的设计语言、模式结构与治理边界。', 'A bonus companion to LLM Design Patterns for continued study of Agentic AI design language, pattern structures and governance boundaries.')}</p>
+        </div>
+        <a class="button button-ghost" href={base + 'materials/agentic-ai-design-patterns/'}>{t('阅读配套资料', 'Read the companion guide')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="credits-section wrap" id="credits">
+    <div class="credits-grid">
+      <div class="credits-cover" data-reveal>
+        <div class="cover-frame cover-large">
+          <img src={base + 'cover-front.png'} alt="" />
+        </div>
+      </div>
+      <div class="credits-copy" data-reveal>
+        <p class="eyebrow">{t('BOOK CREDITS', 'BOOK CREDITS')}</p>
+        <h2>{t('一本面向工程实践的中文译著', 'A Chinese translation for engineering practice')}</h2>
+        <dl class="credits-list">
+          <div><dt>{t('作者', 'Author')}</dt><dd>{book.author}</dd></div>
+          <div><dt>{t('译者', 'Translator')}</dt><dd>{book.translator}</dd></div>
+          <div><dt>{t('出版社', 'Publisher')}</dt><dd>{book.publisher}</dd></div>
+          <div><dt>{t('产品编号', 'Product code')}</dt><dd>{book.productCode}</dd></div>
+        </dl>
+        <p class="credits-note">{t('本书已经由清华大学出版社出版，官网呈现全书结构与阅读路径；版本详情请以出版社页面为准。', 'The book has been published by Tsinghua University Press. This site presents its structure and reading paths; see the publisher page for edition details.')}</p>
+        <div class="credits-actions">
+          <a class="text-link" href={book.publicationUrl} target="_blank" rel="noreferrer">{t('访问出版社图书详情', 'Visit the publisher page')}</a>
+          <a class="text-link" href="#book">{t('回到本书开篇', 'Back to the book')}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing-section">
+    <div class="closing-grid wrap" data-reveal>
+      <div>
+        <p class="eyebrow">AGENTIC AI DESIGN PATTERNS</p>
+        <h2>{t('从书中的一个模式开始，走向你的下一次系统实践。', 'Start with one pattern in the book and move toward your next system.')}</h2>
+      </div>
+      <a class="button button-light" href={`${base}${en ? 'en/' : ''}studio/`}>{t('查看 AIDP Studio 路线', 'See the AIDP Studio path')}</a>
+    </div>
+  </section>
+</BaseLayout>

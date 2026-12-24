@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { en, page, title, description, eyebrow, heading, lede, meta } = Astro.props as {
+  en: boolean;
+  page: string;
+  title: string;
+  description: string;
+  eyebrow: string;
+  heading: string;
+  lede: string;
+  meta: string;
+};
+---
+
+<BaseLayout en={en} page={page} path={page} title={title} description={description}>
+  <section class="column-hero">
+    <div class="column-hero-grid wrap" data-reveal>
+      <div>
+        <p class="eyebrow">{eyebrow}</p>
+        <h1>{heading}</h1>
+        <p class="column-hero-lede">{lede}</p>
+      </div>
+      <div class="column-hero-meta">
+        <span>{meta}</span>
+        <i aria-hidden="true"></i>
+      </div>
+    </div>
+  </section>
+  <div class="column-content wrap">
+    <slot />
+  </div>
+</BaseLayout>

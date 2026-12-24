@@ -1,0 +1,135 @@
+---
+import ColumnPage from './ColumnPage.astro';
+import { pick } from '../data/book';
+import { studioModules } from '../data/platform';
+
+const { en = false } = Astro.props as { en?: boolean };
+const locale = en ? 'en' : 'zh';
+const t = (zh: string, english: string) => (en ? english : zh);
+---
+
+<ColumnPage
+  en={en}
+  page="studio"
+  title={t('AIDP Studio · Agentic AI 设计模式', 'AIDP Studio · Agentic AI Design Patterns')}
+  description={t('AIDP Studio 产品路线：面向 Agentic AI 设计模式学习的桌面端、CLI 与第三方库。', 'The AIDP Studio roadmap for learning Agentic AI design patterns through a desktop app, CLI and third-party libraries.')}
+  eyebrow="AIDP STUDIO · PRODUCT ROADMAP"
+  heading={t('把模式变成可以观察和实验的对象', 'Turn patterns into observable, testable objects')}
+  lede={t('AIDP Studio 是面向读者的实践工具链规划，服务于理解、复现实验、比较方案和进入真实项目。当前处于规划阶段。', 'AIDP Studio is a planned practice toolchain for readers: understand patterns, reproduce experiments, compare approaches and enter real projects. It is currently in planning.')}
+  meta={t('规划中 · 桌面端 · CLI · 第三方库', 'In planning · desktop · CLI · libraries')}
+>
+  <section class="column-section studio-principles-section">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('PRODUCT PRINCIPLES', 'PRODUCT PRINCIPLES')}</p>
+        <h2>{t('工具不替代判断，而是让判断可见', 'Tools do not replace judgment; they make judgment visible')}</h2>
+      </div>
+      <p>{t('AIDP Studio 的边界是教学、实验与工程理解，不把尚未实现的能力包装成现成产品。', 'AIDP Studio is bounded by learning, experimentation and engineering understanding; planned capabilities are not presented as shipped products.')}</p>
+    </div>
+    <div class="studio-principle-grid">
+      <article><span>01</span><h3>{t('可观察', 'Observable')}</h3><p>{t('能够看见上下文、状态、工具与反馈如何变化。', 'See how context, state, tools and feedback change.')}</p></article>
+      <article><span>02</span><h3>{t('可复现', 'Reproducible')}</h3><p>{t('能够保存配置、复现实验并记录关键输入输出。', 'Save configurations, reproduce experiments and record key inputs and outputs.')}</p></article>
+      <article><span>03</span><h3>{t('可比较', 'Comparable')}</h3><p>{t('能够对不同模式、参数和策略进行有边界的比较。', 'Compare patterns, parameters and strategies within explicit boundaries.')}</p></article>
+    </div>
+  </section>
+
+  <section class="column-section studio-roadmap-section" id="studio-roadmap">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('SURFACE ROADMAP', 'SURFACE ROADMAP')}</p>
+        <h2>{t('三种形态，服务一条学习路径', 'Three surfaces, one learning path')}</h2>
+      </div>
+      <p>{t('先理解模式，再进行实验，最后进入工程集成。', 'Understand the pattern, run the experiment, then integrate it into engineering work.')}</p>
+    </div>
+    <div class="studio-roadmap-grid">
+      {studioModules.map((module) => (
+        <article class="studio-roadmap-card">
+          <div class="studio-roadmap-card-top"><span>{module.index}</span><b>{t('规划中', 'IN PLANNING')}</b></div>
+          <p class="studio-roadmap-label">{pick(module.label, locale)}</p>
+          <h3>{pick(module.title, locale)}</h3>
+          <p>{pick(module.summary, locale)}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="column-section studio-demo-section" id="examples">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('RUNNABLE EXAMPLE · LOCAL PROTOTYPE', 'RUNNABLE EXAMPLE · LOCAL PROTOTYPE')}</p>
+        <h2>{t('先用一个可运行的 ReAct 轨迹理解模式', 'Understand a pattern through a runnable ReAct trace')}</h2>
+      </div>
+      <p>{t('这是纯前端教学演示，不调用模型、不访问外部工具，用来展示 AIDP Studio 未来承载的观察方式。', 'This is a local teaching demo. It calls no model or external tool and previews how AIDP Studio can make a pattern observable.')}</p>
+    </div>
+    <div class="studio-demo-shell">
+      <div class="studio-demo-context">
+        <span class="studio-demo-kicker">{t('LOCAL DEMONSTRATION', 'LOCAL DEMONSTRATION')}</span>
+        <h3>ReAct</h3>
+        <p>{t('输入一个任务，查看“思考—行动—观察—回答”的教学轨迹。', 'Enter a task and view the teaching trace of thought, action, observation and answer.')}</p>
+        <form id="studio-demo-form">
+          <label for="studio-demo-input">{t('任务输入', 'Task input')}</label>
+          <input id="studio-demo-input" value={t('比较 RAG 与 Agentic 模式的适用边界', 'Compare the boundaries of RAG and Agentic patterns')} />
+          <button class="button button-primary" type="submit">{t('运行本地演示', 'Run local demo')}</button>
+        </form>
+      </div>
+      <ol class="studio-demo-trace" id="studio-demo-trace" aria-live="polite">
+        <li><span>01</span><div><strong>{t('输入', 'Input')}</strong><p>{t('等待任务输入。', 'Waiting for a task.')}</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="column-section studio-docs-section">
+    <div class="studio-docs-card">
+      <div>
+        <p class="eyebrow">{t('DOCUMENTATION & EXAMPLES', 'DOCUMENTATION & EXAMPLES')}</p>
+        <h2>{t('文档与可运行示例将与产品同步建设', 'Documentation and runnable examples will grow with the product')}</h2>
+      </div>
+      <ul>
+        <li>{t('安装与快速开始', 'Installation and quick start')}</li>
+        <li>{t('模式实现与参数说明', 'Pattern implementations and parameters')}</li>
+        <li>{t('实验记录与评估结果', 'Experiment records and evaluation results')}</li>
+        <li>{t('版本兼容性与发布说明', 'Compatibility and release notes')}</li>
+      </ul>
+    </div>
+  </section>
+</ColumnPage>
+
+<script>
+  const demoForm = document.querySelector<HTMLFormElement>('#studio-demo-form');
+  const demoInput = document.querySelector<HTMLInputElement>('#studio-demo-input');
+  const demoTrace = document.querySelector<HTMLOListElement>('#studio-demo-trace');
+  const demoEnglish = document.documentElement.lang === 'en';
+
+  demoForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const task = demoInput?.value.trim() || (demoEnglish ? 'Compare RAG and Agentic patterns' : '比较 RAG 与 Agentic 模式');
+    const steps = demoEnglish
+      ? [
+          ['Input', task],
+          ['Reason', 'Decompose the task and identify the information needed.'],
+          ['Action', 'Select a teaching tool boundary; no external request is made.'],
+          ['Observation', 'Read the simulated result and check whether the evidence is sufficient.'],
+          ['Answer', 'Return a bounded conclusion and state what still needs verification.'],
+        ]
+      : [
+          ['输入', task],
+          ['推理', '拆解任务并识别需要的资料。'],
+          ['行动', '选择教学演示中的工具边界；不会发起外部请求。'],
+          ['观察', '读取模拟结果，检查证据是否足够。'],
+          ['回答', '输出有边界的结论，并说明仍需验证的部分。'],
+        ];
+    demoTrace?.replaceChildren(...steps.map(([label, content], index) => {
+      const item = document.createElement('li');
+      const number = document.createElement('span');
+      number.textContent = String(index + 1).padStart(2, '0');
+      const body = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = label;
+      const text = document.createElement('p');
+      text.textContent = content;
+      body.append(title, text);
+      item.append(number, body);
+      return item;
+    }) ?? []);
+  });
+</script>

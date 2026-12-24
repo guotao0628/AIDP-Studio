@@ -1,0 +1,128 @@
+---
+import ColumnPage from './ColumnPage.astro';
+import { book, pick } from '../data/book';
+import { contents } from '../data/contents';
+import { patternCatalog } from '../data/search';
+
+const { en = false } = Astro.props as { en?: boolean };
+const locale = en ? 'en' : 'zh';
+const t = (zh: string, english: string) => (en ? english : zh);
+---
+
+<ColumnPage
+  en={en}
+  page="book"
+  title={t('出版目录 · 大模型设计模式', 'Published contents · LLM Design Patterns')}
+  description={t('《大模型设计模式》出版版完整目录、设计模式索引与阅读路径。', 'The published contents, pattern index and reading paths for LLM Design Patterns.')}
+  eyebrow={t('PUBLISHED EDITION · CONTENTS', 'PUBLISHED EDITION · CONTENTS')}
+  heading={t('把一本书读成一张系统地图', 'Read the book as a system map')}
+  lede={t('从数据准备、训练优化与质量评估，到推理、RAG 和 Agentic 模式，按出版版目录建立可检索、可回溯的阅读入口。', 'From data preparation and training to evaluation, reasoning, RAG and Agentic patterns, this page turns the published contents into a searchable reading map.')}
+  meta={t('30 章 · 5 个部分 · 478 页', '30 chapters · 5 parts · 478 pages')}
+>
+  <section class="column-section book-overview-grid">
+    <div>
+      <p class="eyebrow">{t('READING FRAMEWORK', 'READING FRAMEWORK')}</p>
+      <h2>{t('先建立全局，再进入具体模式', 'Build the whole view before entering a pattern')}</h2>
+      <p class="column-copy">{t('目录页不仅列出章节，也把阅读顺序、模式家族和工程问题连接起来。你可以按出版页码阅读，也可以从一个问题或模式反向进入。', 'The contents connect reading order, pattern families and engineering questions. Follow the published page order or enter from a problem or pattern.')}</p>
+    </div>
+    <a class="publication-card" href={book.publicationUrl} target="_blank" rel="noreferrer">
+      <span>{t('正式出版信息', 'PUBLISHED EDITION')}</span>
+      <strong>{book.publisher}</strong>
+      <small>{t('版本与购买信息以出版社页面为准', 'Edition and purchase details are maintained by the publisher')}</small>
+    </a>
+  </section>
+
+  <section class="column-section pattern-index-section" id="pattern-index">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('PATTERN INDEX', 'PATTERN INDEX')}</p>
+        <h2>{t('设计模式索引', 'Design pattern index')}</h2>
+      </div>
+      <p>{t('按模式进入对应章节，先理解问题，再选择技术。', 'Enter through a pattern, understand the problem, then choose the technique.')}</p>
+    </div>
+    <div class="pattern-index-grid">
+      {patternCatalog.map((pattern) => (
+        <a class="pattern-index-card" href={`#book-chapter-${pattern.chapters.split('—')[0].replace(/^0+/, '')}`} data-pattern-search={`${pick(pattern.name, locale)} ${pick(pattern.family, locale)} ${pick(pattern.summary, locale)}`}>
+          <span>{pick(pattern.family, locale)} · {pattern.chapters}</span>
+          <h3>{pick(pattern.name, locale)}</h3>
+          <p>{pick(pattern.summary, locale)}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="column-section full-contents-section" id="book-contents">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('FULL TABLE OF CONTENTS', 'FULL TABLE OF CONTENTS')}</p>
+        <h2>{t('出版版完整目录', 'Complete published contents')}</h2>
+      </div>
+      <p>{t('输入章节名、主题或模式名称，快速定位阅读入口。', 'Search by chapter, topic or pattern to locate a reading entry.')}</p>
+    </div>
+
+    <div class="contents-filter-bar">
+      <label for="book-filter">{t('目录检索', 'Contents search')}</label>
+      <input id="book-filter" type="search" placeholder={t('搜索章节、主题或模式', 'Search chapters, topics or patterns')} autocomplete="off" />
+      <span id="book-filter-count">{t('30 个章节', '30 chapters')}</span>
+    </div>
+
+    <div class="book-toc-list" id="book-toc-list">
+      {contents.map((part) => (
+        <section class="book-part" id={`book-part-${part.number}`} data-book-part>
+          <header class="book-part-header">
+            <span>PART {part.number}</span>
+            <h3>{pick(part.title, locale)}</h3>
+            <small>{part.chapters.length} {t('章', 'chapters')}</small>
+          </header>
+          <div class="book-chapter-list">
+            {part.chapters.map((chapter) => (
+              <details class="book-chapter" id={`book-chapter-${chapter.number}`} data-book-chapter data-search={`${pick(chapter.title, locale)} ${chapter.entries.map((entry) => pick(entry.title, locale)).join(' ')}`} open>
+                <summary>
+                  <span>{en ? `Chapter ${chapter.number}` : `第${chapter.number}章`}</span>
+                  <strong>{pick(chapter.title, locale)}</strong>
+                  <em>{chapter.page}</em>
+                </summary>
+                <ol>
+                  {chapter.entries.map((entry) => (
+                    <li class:list={[`toc-level-${entry.level}`]}>
+                      <span>{entry.number}</span>
+                      <span>{pick(entry.title, locale)}</span>
+                      <em>{entry.page}</em>
+                    </li>
+                  ))}
+                </ol>
+                <div class="book-chapter-summary"><span>{t('本章小结', 'Chapter summary')}</span><em>{chapter.summaryPage}</em></div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+    <p class="filter-empty" id="book-filter-empty" hidden>{t('没有匹配的目录项。', 'No contents matched your search.')}</p>
+  </section>
+</ColumnPage>
+
+<script>
+  const filter = document.querySelector<HTMLInputElement>('#book-filter');
+  const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-book-chapter]'));
+  const parts = Array.from(document.querySelectorAll<HTMLElement>('[data-book-part]'));
+  const count = document.querySelector<HTMLElement>('#book-filter-count');
+  const empty = document.querySelector<HTMLElement>('#book-filter-empty');
+
+  const applyFilter = () => {
+    const query = filter?.value.trim().toLocaleLowerCase() ?? '';
+    let visible = 0;
+    chapters.forEach((chapter) => {
+      const matches = !query || (chapter.dataset.search ?? '').toLocaleLowerCase().includes(query);
+      chapter.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    parts.forEach((part) => {
+      part.hidden = !part.querySelector('[data-book-chapter]:not([hidden])');
+    });
+    if (count) count.textContent = query ? `${visible} / ${chapters.length} ${document.documentElement.lang === 'zh-CN' ? '个章节' : 'chapters'}` : `${chapters.length} ${document.documentElement.lang === 'zh-CN' ? '个章节' : 'chapters'}`;
+    if (empty) empty.hidden = visible > 0;
+  };
+
+  filter?.addEventListener('input', applyFilter);
+</script>

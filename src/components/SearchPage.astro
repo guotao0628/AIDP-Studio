@@ -1,0 +1,146 @@
+---
+import ColumnPage from './ColumnPage.astro';
+import { buildSearchDocuments } from '../data/search';
+
+const { en = false } = Astro.props as { en?: boolean };
+const locale = en ? 'en' : 'zh';
+const t = (zh: string, english: string) => (en ? english : zh);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const routePrefix = base + (en ? 'en/' : '');
+const searchData = JSON.stringify(buildSearchDocuments(locale));
+---
+
+<ColumnPage
+  en={en}
+  page="search"
+  title={t('站内检索 · Agentic AI 设计模式', 'Search · Agentic AI Design Patterns')}
+  description={t('检索出版目录、设计模式、前沿研究与 AIDP Studio 路线。', 'Search published contents, design patterns, frontier research and the AIDP Studio roadmap.')}
+  eyebrow={t('SITE SEARCH · INDEX', 'SITE SEARCH · INDEX')}
+  heading={t('从问题进入模式与资料', 'Enter through a question, pattern or resource')}
+  lede={t('检索范围包括出版版目录、设计模式索引、前沿专题与 AIDP Studio 产品路线。', 'Search across published contents, the pattern index, frontier essays and the AIDP Studio roadmap.')}
+  meta={t('已索引 · 章节 · 模式 · 文章 · 路线', 'Indexed · chapters · patterns · essays · roadmap')}
+>
+  <section class="column-section search-section">
+    <div class="search-box">
+      <label for="site-search">{t('关键词检索', 'Keyword search')}</label>
+      <input id="site-search" type="search" placeholder={t('例如：RAG 评估、反思、桌面端', 'For example: RAG evaluation, reflection, desktop')} autocomplete="off" aria-describedby="search-help" />
+      <span id="search-index-size">{t('索引内容：', 'Indexed documents: ')}</span>
+    </div>
+    <p class="search-help" id="search-help">{t('多个关键词用空格分隔，结果按标题匹配与内容相关度排序。', 'Separate keywords with spaces; results are ranked by title matches and content relevance.')}</p>
+    <p class="search-status" id="search-status" aria-live="polite">{t('输入关键词开始检索。', 'Enter a keyword to search.')}</p>
+    <div class="search-results" id="search-results" role="list"></div>
+    <p class="filter-empty" id="search-empty" hidden>{t('没有匹配结果。请尝试更短的关键词。', 'No matching results. Try a shorter keyword.')}</p>
+  </section>
+</ColumnPage>
+
+<script define:vars={{ searchData, routePrefix }}>
+  const documents = JSON.parse(searchData);
+  const searchInput = /** @type {HTMLInputElement | null} */ (document.querySelector('#site-search'));
+  const results = /** @type {HTMLElement | null} */ (document.querySelector('#search-results'));
+  const status = /** @type {HTMLElement | null} */ (document.querySelector('#search-status'));
+  const empty = /** @type {HTMLElement | null} */ (document.querySelector('#search-empty'));
+  const indexSize = /** @type {HTMLElement | null} */ (document.querySelector('#search-index-size'));
+  const isChinese = document.documentElement.lang === 'zh-CN';
+  const resultLimit = 30;
+
+  if (indexSize) indexSize.textContent += `${documents.length}`;
+
+  const scoreDocument = (item, terms) => {
+    const title = item.title.toLocaleLowerCase();
+    const summary = item.summary.toLocaleLowerCase();
+    const keywords = item.keywords.toLocaleLowerCase();
+    const combined = `${title} ${summary} ${keywords}`;
+    let score = 0;
+
+    for (const term of terms) {
+      if (!combined.includes(term)) return 0;
+      if (title === term) score += 120;
+      else if (title.startsWith(term)) score += 65;
+      else if (title.includes(term)) score += 45;
+      if (keywords.includes(term)) score += 24;
+      if (summary.includes(term)) score += 12;
+    }
+    return score;
+  };
+
+  const excerpt = (value, terms, maxLength = 180) => {
+    if (value.length <= maxLength) return value;
+    const lower = value.toLocaleLowerCase();
+    const positions = terms.map((term) => lower.indexOf(term)).filter((index) => index >= 0);
+    const firstMatch = positions.length ? Math.min(...positions) : 0;
+    const start = Math.max(0, firstMatch - 55);
+    const end = Math.min(value.length, start + maxLength);
+    return `${start > 0 ? '…' : ''}${value.slice(start, end)}${end < value.length ? '…' : ''}`;
+  };
+
+  const appendHighlighted = (element, value, terms) => {
+    const source = String(value);
+    const lower = source.toLocaleLowerCase();
+    let cursor = 0;
+
+    while (cursor < source.length) {
+      let matchIndex = -1;
+      let matchLength = 0;
+      terms.forEach((term) => {
+        const index = lower.indexOf(term, cursor);
+        if (index >= 0 && (matchIndex < 0 || index < matchIndex || (index === matchIndex && term.length > matchLength))) {
+          matchIndex = index;
+          matchLength = term.length;
+        }
+      });
+      if (matchIndex < 0) {
+        element.append(document.createTextNode(source.slice(cursor)));
+        break;
+      }
+      if (matchIndex > cursor) element.append(document.createTextNode(source.slice(cursor, matchIndex)));
+      const mark = document.createElement('mark');
+      mark.textContent = source.slice(matchIndex, matchIndex + matchLength);
+      element.append(mark);
+      cursor = matchIndex + matchLength;
+    }
+  };
+
+  const render = (items, terms) => {
+    results?.replaceChildren(...items.slice(0, resultLimit).map((item) => {
+      const link = document.createElement('a');
+      link.className = 'search-result-card';
+      link.href = routePrefix + item.href;
+      link.setAttribute('role', 'listitem');
+
+      const meta = document.createElement('span');
+      meta.className = 'search-result-meta';
+      meta.textContent = `${item.type} · ${item.meta}`;
+      const title = document.createElement('strong');
+      appendHighlighted(title, item.title, terms);
+      const summary = document.createElement('p');
+      appendHighlighted(summary, excerpt(item.summary, terms), terms);
+      link.append(meta, title, summary);
+      return link;
+    }) ?? []);
+  };
+
+  searchInput?.addEventListener('input', () => {
+    const terms = [...new Set(searchInput.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean))];
+    if (!terms.length) {
+      render([], []);
+      if (status) status.textContent = isChinese ? '输入关键词开始检索。' : 'Enter a keyword to search.';
+      if (empty) empty.hidden = true;
+      return;
+    }
+
+    const matched = documents
+      .map((item) => ({ item, score: scoreDocument(item, terms) }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, isChinese ? 'zh-CN' : 'en'))
+      .map(({ item }) => item);
+
+    render(matched, terms);
+    const visible = Math.min(matched.length, resultLimit);
+    if (status) {
+      status.textContent = isChinese
+        ? `找到 ${matched.length} 条结果，${matched.length > resultLimit ? `按相关度显示前 ${visible} 条` : '已按相关度排序'}。`
+        : `${matched.length} results found${matched.length > resultLimit ? `; showing the top ${visible} by relevance` : ', sorted by relevance'}.`;
+    }
+    if (empty) empty.hidden = matched.length > 0;
+  });
+</script>

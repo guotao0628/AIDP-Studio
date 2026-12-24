@@ -1,0 +1,14 @@
+node_modules/
+.pnpm-store/
+dist/
+.astro/
+.private/
+.workbuddy/
+tmp/
+.env
+.env.*
+!.env.example
+*.genie
+*.log
+.DS_Store
+Thumbs.db

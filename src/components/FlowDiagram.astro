@@ -1,0 +1,51 @@
+<div class="flow-diagram" aria-label="LLM design pattern system map" role="img">
+  <svg viewBox="0 0 640 470" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="flow-core" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#73f6e0" />
+        <stop offset="0.48" stop-color="#2cc4ee" />
+        <stop offset="1" stop-color="#4c63e9" />
+      </linearGradient>
+      <linearGradient id="flow-line" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#2edac2" stop-opacity="0.05" />
+        <stop offset="0.5" stop-color="#70edff" stop-opacity="0.92" />
+        <stop offset="1" stop-color="#5c75ff" stop-opacity="0.05" />
+      </linearGradient>
+      <filter id="flow-glow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="8" result="blur" />
+        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+    </defs>
+    <path class="flow-wire" d="M118 112 C190 112 216 166 267 198" />
+    <path class="flow-wire" d="M512 112 C448 112 412 163 374 197" />
+    <path class="flow-wire" d="M95 345 C188 345 206 283 268 253" />
+    <path class="flow-wire" d="M545 345 C457 345 418 285 375 252" />
+    <path class="flow-wire flow-wire-dash" d="M320 77 L320 183" />
+    <path class="flow-wire flow-wire-dash" d="M320 283 L320 410" />
+    <circle class="flow-pulse" cx="320" cy="235" r="66" />
+    <g class="flow-core" filter="url(#flow-glow)">
+      <path d="M270 211 L320 181 L370 211 L370 268 L320 299 L270 268 Z" fill="url(#flow-core)" opacity="0.94" />
+      <path d="M270 211 L320 242 L370 211" fill="none" stroke="#d8ffff" stroke-width="2" opacity="0.78" />
+      <path d="M320 242 L320 298" fill="none" stroke="#d8ffff" stroke-width="2" opacity="0.78" />
+      <path d="M288 222 L320 242 L352 222" fill="none" stroke="#0c3155" stroke-width="2" opacity="0.7" />
+    </g>
+    <g class="flow-node" transform="translate(54 74)">
+      <rect width="128" height="70" rx="14" />
+      <text x="18" y="27">01</text><text class="flow-node-label" x="18" y="49">DATA</text>
+    </g>
+    <g class="flow-node" transform="translate(458 74)">
+      <rect width="128" height="70" rx="14" />
+      <text x="18" y="27">02</text><text class="flow-node-label" x="18" y="49">TRAIN</text>
+    </g>
+    <g class="flow-node" transform="translate(30 316)">
+      <rect width="146" height="70" rx="14" />
+      <text x="18" y="27">03</text><text class="flow-node-label" x="18" y="49">EVALUATE</text>
+    </g>
+    <g class="flow-node" transform="translate(464 316)">
+      <rect width="146" height="70" rx="14" />
+      <text x="18" y="27">04</text><text class="flow-node-label" x="18" y="49">ACT</text>
+    </g>
+    <text class="flow-core-label" x="320" y="350" text-anchor="middle">LLM SYSTEM</text>
+    <text class="flow-caption" x="320" y="372" text-anchor="middle">patterns · evidence · decisions</text>
+  </svg>
+</div>
