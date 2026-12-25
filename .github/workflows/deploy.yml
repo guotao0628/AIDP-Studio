@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - name: Install dependencies for policy checks
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Verify public version policy
         run: pnpm version:check
@@ -39,14 +39,17 @@ jobs:
           VERSION_BASE_REF: ${{ github.event.before }}
       - name: Check the website
         run: pnpm check
-      - name: Install, build, and upload site
-        uses: withastro/action@v6
-        with:
-          node-version: 24
-          package-manager: pnpm@11.25.0
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Build the website
+        run: pnpm build
         env:
           SITE_BASE: /AIDP-Studio/
           SITE_URL: https://guotao0628.github.io
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   deploy:
     needs: build

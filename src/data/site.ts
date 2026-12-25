@@ -15,7 +15,7 @@ export const siteMeta = {
   siteUrl: 'https://guotao0628.github.io',
   repositoryUrl: 'https://github.com/guotao0628/AIDP-Studio',
   issuesUrl: 'https://github.com/guotao0628/AIDP-Studio/issues',
-  version: '0.2.1',
+  version: '0.2.2',
   updatedAt: '2026-12-25',
   maintainer: '郭涛',
   maintainerEn: 'Tao Guo',

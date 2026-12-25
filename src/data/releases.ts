@@ -10,6 +10,19 @@ export type ReleaseRecord = {
 
 export const releases: ReleaseRecord[] = [
   {
+    version: '0.2.2',
+    date: '2026-12-25',
+    title: { zh: 'Pages 发布链路修复', en: 'Pages deployment pipeline fix' },
+    summary: {
+      zh: '改用显式的 GitHub Pages 构建、artifact 上传和部署步骤，避免封装 action 的 post 步骤阻断发布。',
+      en: 'Use explicit GitHub Pages build, artifact upload and deployment steps so an action post step cannot block release.',
+    },
+    highlights: [
+      { zh: '使用 upload-pages-artifact 与 deploy-pages', en: 'Use upload-pages-artifact and deploy-pages' },
+      { zh: '保留完整历史以执行版本规约', en: 'Keep full history for version-policy checks' },
+    ],
+  },
+  {
     version: '0.2.1',
     date: '2026-12-25',
     title: { zh: '发布流程修复', en: 'Release workflow fix' },
