@@ -25,11 +25,16 @@ const t = (zh: string, english: string) => (en ? english : zh);
       <h2>{t('先建立全局，再进入具体模式', 'Build the whole view before entering a pattern')}</h2>
       <p class="column-copy">{t('目录页不仅列出章节，也把阅读顺序、模式家族和工程问题连接起来。你可以按出版页码阅读，也可以从一个问题或模式反向进入。', 'The contents connect reading order, pattern families and engineering questions. Follow the published page order or enter from a problem or pattern.')}</p>
     </div>
-    <a class="publication-card" href={book.publicationUrl} target="_blank" rel="noreferrer">
+    <div class="publication-card">
       <span>{t('正式出版信息', 'PUBLISHED EDITION')}</span>
       <strong>{book.publisher}</strong>
       <small>{t('版本与购买信息以出版社页面为准', 'Edition and purchase details are maintained by the publisher')}</small>
-    </a>
+      <div class="publication-card-actions">
+        <a class="button button-primary" href={book.purchaseLinks.jd} target="_blank" rel="noopener noreferrer">{t('京东搜索购买', 'Buy on JD')}</a>
+        <a class="button button-ghost" href={book.purchaseLinks.taobao} target="_blank" rel="noopener noreferrer">{t('淘宝购买 · 假一赔四', 'Buy on Taobao · authenticity guarantee')}</a>
+        <a class="text-link" href={book.publicationUrl} target="_blank" rel="noopener noreferrer">{t('出版社详情', 'Publisher details')} ↗</a>
+      </div>
+    </div>
   </section>
 
   <section class="column-section pattern-index-section" id="pattern-index">

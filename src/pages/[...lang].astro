@@ -315,8 +315,15 @@ const description = t(
           <div><dt>{t('产品编号', 'Product code')}</dt><dd>{book.productCode}</dd></div>
         </dl>
         <p class="credits-note">{t('本书已经由清华大学出版社出版，官网呈现全书结构与阅读路径；版本详情请以出版社页面为准。', 'The book has been published by Tsinghua University Press. This site presents its structure and reading paths; see the publisher page for edition details.')}</p>
+        <div class="purchase-links">
+          <p class="purchase-links-label">{t('正版购买', 'BUY THE PUBLISHED BOOK')}</p>
+          <div class="purchase-links-row">
+            <a class="button button-primary" href={book.purchaseLinks.jd} target="_blank" rel="noopener noreferrer">{t('京东搜索购买', 'Buy on JD')}</a>
+            <a class="button button-ghost" href={book.purchaseLinks.taobao} target="_blank" rel="noopener noreferrer">{t('淘宝购买 · 假一赔四', 'Buy on Taobao · authenticity guarantee')}</a>
+          </div>
+        </div>
         <div class="credits-actions">
-          <a class="text-link" href={book.publicationUrl} target="_blank" rel="noreferrer">{t('访问出版社图书详情', 'Visit the publisher page')}</a>
+          <a class="text-link" href={book.publicationUrl} target="_blank" rel="noopener noreferrer">{t('访问出版社图书详情', 'Visit the publisher page')}</a>
           <a class="text-link" href="#book">{t('回到本书开篇', 'Back to the book')}</a>
         </div>
       </div>

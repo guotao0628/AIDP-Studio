@@ -620,6 +620,12 @@ h1 span { color: var(--page-accent); }
 .credits-list dt { color: var(--muted-2); font: 11px 'DM Mono', monospace; text-transform: uppercase; }
 .credits-list dd { margin: 0; font-size: 14px; }
 .credits-note { max-width: 450px; margin: 0 0 24px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.purchase-links { margin: 0 0 25px; }
+.purchase-links-label { margin: 0 0 10px; color: var(--muted-2); font: 11px 'DM Mono', monospace; letter-spacing: .1em; }
+.purchase-links-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.purchase-links-row .button, .publication-card-actions .button { min-height: 40px; padding-inline: 14px; font-size: 12px; }
+.publication-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 17px; }
+.publication-card-actions .text-link { font-size: 12px; }
 .text-link { display: inline-flex; gap: 8px; align-items: center; color: var(--cyan); font-size: 14px; font-weight: 700; }
 .text-link:hover { color: var(--ink); }
 

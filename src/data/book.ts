@@ -34,6 +34,10 @@ export const book = {
   publisher: '清华大学出版社',
   productCode: '114240-01',
   publicationUrl: 'https://www.tup.com.cn/booksCenter/book_11424001.html',
+  purchaseLinks: {
+    jd: 'https://search.jd.com/Search?keyword=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F&enc=utf-8',
+    taobao: 'https://e.tb.cn/h.jzN5Dh7gH5kyCc2?tk=OJW96J6yjuV',
+  },
   pageCount: 478,
   maintainer: '郭涛',
   email: 'guotao3s@163.com',
