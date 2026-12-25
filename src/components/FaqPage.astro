@@ -1,0 +1,35 @@
+---
+import ColumnPage from './ColumnPage.astro';
+import { faqItems } from '../data/faq';
+
+const { en = false } = Astro.props as { en?: boolean };
+const locale = en ? 'en' : 'zh';
+const t = (zh: string, english: string) => (en ? english : zh);
+---
+
+<ColumnPage
+  en={en}
+  page="faq"
+  path="faq"
+  title={t('常见问题 · AIDP Studio', 'FAQ · AIDP Studio')}
+  description={t('关于《大模型设计模式》、配套资料、AIDP Studio 规划和官网公开边界的常见问题。', 'Frequently asked questions about LLM Design Patterns, companion material, the AIDP Studio roadmap and public boundaries.')}
+  eyebrow={t('PUBLIC INFORMATION · FAQ', 'PUBLIC INFORMATION · FAQ')}
+  heading={t('把读者最关心的边界说清楚', 'Make the boundaries readers care about clear')}
+  lede={t('从图书状态到软件发行，从配套资料到公开内容边界，在这里找到简明、可回溯的说明。', 'Find concise, traceable answers about the book, software release, companion material and public-content boundary.')}
+  meta={t('图书 · 资料 · Studio · 公开边界', 'Book · material · Studio · public boundaries')}
+>
+  <section class="column-section faq-section">
+    <div class="faq-list">
+      {faqItems.map((item, index) => (
+        <details class="faq-item" open={index === 0}>
+          <summary>
+            <span>{item.category[locale]}</span>
+            <strong>{item.question[locale]}</strong>
+            <i aria-hidden="true">+</i>
+          </summary>
+          <p>{item.answer[locale]}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ColumnPage>

@@ -1,4 +1,6 @@
 ---
+import { publicNav } from '../data/site';
+
 const { en, root, base, alternate, page } = Astro.props as {
   en: boolean;
   root: string;
@@ -7,21 +9,47 @@ const { en, root, base, alternate, page } = Astro.props as {
   page: string;
 };
 const labels = en
-  ? { mission: 'Overview', frontier: 'Frontier', studio: 'AIDP Studio', chapters: 'The book', materials: 'Companion', search: 'Search', lang: '中文' }
-  : { mission: '总览', frontier: '前沿研究', studio: 'AIDP Studio', chapters: '图书', materials: '配套资源', search: '站内检索', lang: 'EN' };
+  ? { mission: 'Overview', chapters: 'The book', search: 'Search', lang: '中文', materials: 'Companion' }
+  : { mission: '总览', chapters: '图书', search: '站内检索', lang: 'EN', materials: '配套资料' };
+const navigation = en ? publicNav.en : publicNav.zh;
+const patternsActive = page === 'patterns' || page === 'frontier';
+const practiceActive = page === 'studio' || page === 'materials';
+const infoActive = page === 'updates' || page === 'faq' || page === 'license';
 ---
 <header class="site-header">
   <div class="header-bar wrap">
-    <a class="brand" href={root} aria-label={en ? 'LLM Design Patterns home' : '大模型设计模式首页'}>
+    <a class="brand" href={root} aria-label={en ? 'AIDP Studio home' : 'AIDP Studio 首页'}>
       <img src={base + 'mark.svg'} alt="" width="38" height="38" />
-      <span class="brand-name">LLM <strong>Design Patterns</strong></span>
+      <span class="brand-name">AIDP <strong>Studio</strong><small>LLM DESIGN PATTERNS</small></span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label={en ? 'Main navigation' : '主导航'}>
       <a href={root + '#mission'} class={page === 'home' ? 'list-active' : undefined}>{labels.mission}</a>
       <a href={root + 'book/'} class={page === 'book' ? 'list-active' : undefined}>{labels.chapters}</a>
-      <a href={root + 'frontier/'} class={page === 'frontier' ? 'list-active' : undefined}>{labels.frontier}</a>
-      <a href={root + 'studio/'} class={page === 'studio' ? 'list-active' : undefined}>{labels.studio}</a>
-      <a href={base + 'materials/agentic-ai-design-patterns/'} class={page === 'materials' ? 'list-active' : undefined}>{labels.materials}</a>
+
+      <details class="nav-group" data-nav-group>
+        <summary class:list={{ 'list-active': patternsActive }}>{navigation.patterns}</summary>
+        <div class="nav-menu">
+          <a href={root + 'patterns/'} class={page === 'patterns' ? 'list-active' : undefined}>{en ? 'Design patterns' : '设计模式'}</a>
+          <a href={root + 'frontier/'} class={page === 'frontier' ? 'list-active' : undefined}>{en ? 'Frontier research' : '前沿研究'}</a>
+        </div>
+      </details>
+
+      <details class="nav-group" data-nav-group>
+        <summary class:list={{ 'list-active': practiceActive }}>{navigation.practice}</summary>
+        <div class="nav-menu">
+          <a href={root + 'studio/'} class={page === 'studio' ? 'list-active' : undefined}>AIDP Studio</a>
+          <a href={base + 'materials/agentic-ai-design-patterns/'} class={page === 'materials' ? 'list-active' : undefined}>{labels.materials}</a>
+        </div>
+      </details>
+
+      <details class="nav-group" data-nav-group>
+        <summary class:list={{ 'list-active': infoActive }}>{navigation.info}</summary>
+        <div class="nav-menu">
+          <a href={root + 'updates/'} class={page === 'updates' ? 'list-active' : undefined}>{navigation.updates}</a>
+          <a href={root + 'faq/'} class={page === 'faq' ? 'list-active' : undefined}>{navigation.faq}</a>
+          <a href={root + 'license/'} class={page === 'license' ? 'list-active' : undefined}>{navigation.license}</a>
+        </div>
+      </details>
     </nav>
     <div class="header-actions">
       <a class={`search-button${page === 'search' ? ' list-active' : ''}`} href={root + 'search/'} aria-label={labels.search}>{labels.search}</a>
@@ -40,6 +68,7 @@ const labels = en
   const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   const menuButton = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const navigation = document.querySelector<HTMLElement>('#main-nav');
+  const navGroups = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-nav-group]'));
   themeButton?.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
@@ -52,5 +81,13 @@ const labels = en
   navigation?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
     navigation.classList.remove('is-open');
     menuButton?.setAttribute('aria-expanded', 'false');
+    navGroups.forEach((group) => { group.open = false; });
   }));
+  navGroups.forEach((group) => group.addEventListener('toggle', () => {
+    if (group.open) navGroups.filter((item) => item !== group).forEach((item) => { item.open = false; });
+  }));
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || event.target.closest('.nav-group')) return;
+    navGroups.forEach((group) => { group.open = false; });
+  });
 </script>

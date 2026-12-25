@@ -20,6 +20,23 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies for policy checks
+        run: pnpm install --frozen-lockfile
+      - name: Verify public version policy
+        run: pnpm version:check
+        env:
+          VERSION_BASE_REF: ${{ github.event.before }}
+      - name: Check the website
+        run: pnpm check
       - name: Install, build, and upload site
         uses: withastro/action@v6
         with:

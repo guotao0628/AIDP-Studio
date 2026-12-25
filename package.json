@@ -1,6 +1,6 @@
 {
   "name": "llm-design-patterns-site",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -11,7 +11,8 @@
     "dev": "astro dev",
     "check": "astro check",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "version:check": "node scripts/check-version.mjs"
   },
   "dependencies": {
     "@astrojs/vue": "7.1.7",

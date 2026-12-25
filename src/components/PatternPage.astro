@@ -1,0 +1,78 @@
+---
+import ColumnPage from './ColumnPage.astro';
+import { patternFamilies, pick } from '../data/book';
+import { patternCatalog } from '../data/search';
+
+const { en = false } = Astro.props as { en?: boolean };
+const locale = en ? 'en' : 'zh';
+const t = (zh: string, english: string) => (en ? english : zh);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const chapterHref = (chapters: string) => `${base}${en ? 'en/' : ''}book/#book-chapter-${chapters.split('—')[0].replace(/^0+/, '')}`;
+---
+
+<ColumnPage
+  en={en}
+  page="patterns"
+  path="patterns"
+  title={t('设计模式 · AIDP Studio', 'Design patterns · AIDP Studio')}
+  description={t('按六类设计模式浏览《大模型设计模式》的工程问题、章节入口与阅读路径。', 'Browse LLM Design Patterns by six pattern families, engineering questions, chapter entries and reading paths.')}
+  eyebrow={t('AGENTIC AI · PATTERN LIBRARY', 'AGENTIC AI · PATTERN LIBRARY')}
+  heading={t('从工程问题进入设计模式', 'Enter design patterns through engineering problems')}
+  lede={t('设计模式不是技术名词清单，而是识别问题、约束、参与者和权衡的一种系统语言。按六类模式进入对应章节，再回到完整目录。', 'Design patterns are not a list of technical terms. They are a system language for recurring problems, constraints, participants and trade-offs. Enter through six families, then return to the complete contents.')}
+  meta={t('6 类模式 · 12 个索引 · 30 章', '6 families · 12 index entries · 30 chapters')}
+>
+  <section class="column-section pattern-library-intro">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('PATTERN SYSTEM', 'PATTERN SYSTEM')}</p>
+        <h2>{t('六类模式，连接数据到行动', 'Six families connecting data to action')}</h2>
+      </div>
+      <p>{t('每一类都提供问题入口、模式索引和出版版章节链接，适合从概念回到系统设计。', 'Each family offers a problem entry, pattern index and published-chapter link so concepts can return to system design.')}</p>
+    </div>
+  </section>
+
+  <section class="pattern-library-grid" aria-label={t('设计模式分类', 'Pattern families')}>
+    {patternFamilies.map((family, index) => {
+      const entries = patternCatalog.filter((pattern) => pattern.family.zh === family.zh);
+      return (
+        <section class="pattern-family-section" id={`pattern-family-${family.slug}`} data-reveal>
+          <header class="pattern-family-head">
+            <div>
+              <span>{family.index}</span>
+              <h2>{pick(family, locale)}</h2>
+            </div>
+            <p>{[
+              t('把原始数据变成可训练材料。', 'Turn raw data into training material.'),
+              t('在成本、规模与质量之间找到平衡。', 'Balance cost, scale and quality.'),
+              t('让质量、风险和偏差能够被解释。', 'Make quality, risk and bias legible.'),
+              t('把复杂问题拆成可执行的推理路径。', 'Break hard problems into executable reasoning paths.'),
+              t('让外部知识进入上下文并可被评估。', 'Bring external knowledge into context and evaluate it.'),
+              t('让系统能够自主决策、使用工具并行动。', 'Let systems decide, use tools and act.'),
+            ][index]}</p>
+          </header>
+          <div class="pattern-card-grid">
+            {entries.map((pattern) => (
+              <a class="pattern-card" href={chapterHref(pattern.chapters)}>
+                <span>{pattern.chapters} · {pick(pattern.family, locale)}</span>
+                <h3>{pick(pattern.name, locale)}</h3>
+                <p>{pick(pattern.summary, locale)}</p>
+                <i aria-hidden="true">↗</i>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </section>
+
+  <section class="column-section pattern-library-cta">
+    <div class="chapter-guide-footer">
+      <div>
+        <p class="eyebrow">{t('PUBLISHED EDITION CONTENTS', 'PUBLISHED EDITION CONTENTS')}</p>
+        <h2>{t('需要完整上下文？回到出版版目录。', 'Need the full context? Return to the published contents.')}</h2>
+        <p>{t('模式索引是入口，完整目录提供章节层级、页码和小节结构。', 'The pattern index is an entry; the complete contents provide chapter hierarchy, pages and section structure.')}</p>
+      </div>
+      <a class="button button-primary" href={`${base}${en ? 'en/' : ''}book/`}>{t('浏览完整目录', 'Explore full contents')} ↗</a>
+    </div>
+  </section>
+</ColumnPage>

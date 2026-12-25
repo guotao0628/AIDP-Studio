@@ -1,0 +1,60 @@
+---
+import ColumnPage from './ColumnPage.astro';
+import { siteMeta } from '../data/site';
+
+const { en = false } = Astro.props as { en?: boolean };
+const t = (zh: string, english: string) => (en ? english : zh);
+---
+
+<ColumnPage
+  en={en}
+  page="license"
+  path="license"
+  title={t('许可与公开边界 · AIDP Studio', 'License and public boundaries · AIDP Studio')}
+  description={t('AIDP Studio 官网的公开内容、书稿、配套资料、品牌素材和软件发行边界说明。', 'Public-content, book, companion-material, brand and software-release boundaries for the AIDP Studio website.')}
+  eyebrow={t('PUBLIC INFORMATION · LICENSE', 'PUBLIC INFORMATION · LICENSE')}
+  heading={t('公开内容有边界，版本状态有依据', 'Public content has boundaries and release status has a source')}
+  lede={t('本页说明官网可以公开什么、不会公开什么，以及书稿、配套资料、品牌和未来软件发行之间的权利边界。', 'This page explains what the site may publish, what remains private, and how rights differ across the book, companion material, brand and future software release.')}
+  meta={t('公开内容规约 · 版本 v' + siteMeta.version, 'Public-content policy · website v' + siteMeta.version)}
+>
+  <section class="column-section boundary-section">
+    <div class="boundary-grid">
+      <article class="boundary-card boundary-open">
+        <span>01 · PUBLIC</span>
+        <h2>{t('可以公开', 'Can be public')}</h2>
+        <ul>
+          <li>{t('图书名称、作者、译者、出版社和章节结构', 'Book title, authors, translator, publisher and chapter structure')}</li>
+          <li>{t('设计模式、阅读路径和已批准的前沿文章', 'Design patterns, reading paths and approved frontier notes')}</li>
+          <li>{t('AIDP Studio 的产品价值、目标用户和公开路线', 'AIDP Studio product value, users and public roadmap')}</li>
+          <li>{t('官网版本、更新时间、反馈渠道和正式外部链接', 'Website version, update date, feedback channels and official external links')}</li>
+        </ul>
+      </article>
+      <article class="boundary-card boundary-closed">
+        <span>02 · RESTRICTED</span>
+        <h2>{t('不会公开', 'Will not be public')}</h2>
+        <ul>
+          <li>{t('未公开的软件实现、接口、部署细节和内部协议', 'Unreleased implementation, APIs, deployment details and internal protocols')}</li>
+          <li>{t('未公开的提示词、模型路由、评测数据和性能数据', 'Unreleased prompts, model routing, evaluation and performance data')}</li>
+          <li>{t('内部测试记录、实验数据、会议材料和商业合作信息', 'Internal test records, experiment data, meeting material and commercial information')}</li>
+          <li>{t('未授权的书稿正文、插图、品牌素材和第三方资料', 'Unauthorized manuscript text, illustrations, brand assets and third-party material')}</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="column-section rights-section">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('RIGHTS AND SOURCES', 'RIGHTS AND SOURCES')}</p>
+        <h2>{t('不同内容，依据不同来源', 'Different content follows different sources')}</h2>
+      </div>
+      <p>{t('官网展示不等于权利转让；使用时应回到相应权利人和正式发行页面。', 'Displaying material on the site does not transfer rights; use should follow the relevant rights holder and official release page.')}</p>
+    </div>
+    <div class="rights-grid">
+      <article><span>BOOK</span><h3>{t('正式图书', 'Published book')}</h3><p>{t('版本、排版、购买和出版信息以清华大学出版社正式页面及出版物为准。', 'Edition, layout, purchase and publication details follow the official publisher page and published edition.')}</p></article>
+      <article><span>COMPANION</span><h3>{t('配套资料', 'Companion material')}</h3><p>{t('配套资料用于延伸阅读和实践，页面与下载文件不构成对正式图书权利的替代或扩展授权。', 'Companion material supports reading and practice; its page and files do not replace or expand rights in the published book.')}</p></article>
+      <article><span>WEBSITE</span><h3>{t('官网源码', 'Website source')}</h3><p>{t('源码的许可和第三方依赖应以仓库中的许可文件、依赖声明和具体资源说明为准。', 'Source-code licensing and third-party dependencies follow repository license files, dependency notices and asset-specific statements.')}</p></article>
+      <article><span>SOFTWARE</span><h3>{t('未来软件', 'Future software')}</h3><p>{t('AIDP Studio 当前没有正式发行包；未来软件的许可、系统要求和下载条款将在发行时单独说明。', 'AIDP Studio has no official release package yet; future software licensing, requirements and download terms will be stated at release.')}</p></article>
+    </div>
+  </section>
+</ColumnPage>

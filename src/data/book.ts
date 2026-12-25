@@ -206,13 +206,13 @@ export const parts: BookPart[] = [
   },
 ];
 
-export const patternFamilies: Array<Localized & { index: string; tone: string }> = [
-  { index: '01', tone: 'cyan', zh: '数据准备', en: 'Data preparation' },
-  { index: '02', tone: 'blue', zh: '训练效率', en: 'Training efficiency' },
-  { index: '03', tone: 'violet', zh: '质量与对齐', en: 'Quality & alignment' },
-  { index: '04', tone: 'amber', zh: '推理与问题求解', en: 'Reasoning & problem solving' },
-  { index: '05', tone: 'teal', zh: '知识整合', en: 'Knowledge integration' },
-  { index: '06', tone: 'pink', zh: 'Agentic AI', en: 'Agentic AI' },
+export const patternFamilies: Array<Localized & { index: string; slug: string; tone: string }> = [
+  { index: '01', slug: 'data-preparation', tone: 'cyan', zh: '数据准备', en: 'Data preparation' },
+  { index: '02', slug: 'training-efficiency', tone: 'blue', zh: '训练效率', en: 'Training efficiency' },
+  { index: '03', slug: 'quality-alignment', tone: 'violet', zh: '质量与对齐', en: 'Quality & alignment' },
+  { index: '04', slug: 'reasoning-problem-solving', tone: 'amber', zh: '推理与问题求解', en: 'Reasoning & problem solving' },
+  { index: '05', slug: 'knowledge-integration', tone: 'teal', zh: '知识整合', en: 'Knowledge integration' },
+  { index: '06', slug: 'agentic-ai', tone: 'pink', zh: 'Agentic AI', en: 'Agentic AI' },
 ];
 
 export const audiences: Localized[] = [

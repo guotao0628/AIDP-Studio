@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import { book } from '../data/book';
+import { siteMeta } from '../data/site';
 import '../styles/global.css';
 
 const { en = false, page = 'home', path = '', title, description } = Astro.props as {
@@ -12,9 +13,35 @@ const { en = false, page = 'home', path = '', title, description } = Astro.props
 };
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const root = base + (en ? 'en/' : '');
-const alternate = path ? (en ? base + `${path}/` : base + `en/${path}/`) : (en ? base : base + 'en/');
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
-const socialImage = Astro.site ? new URL(base + 'cover-front.png', Astro.site).toString() : undefined;
+const cleanPath = path.replace(/^\/+|\/+$/g, '');
+const zhHref = base + (cleanPath ? `${cleanPath}/` : '');
+const enHref = base + 'en/' + (cleanPath ? `${cleanPath}/` : '');
+const alternate = en ? zhHref : enHref;
+const siteRoot = Astro.site ?? new URL(siteMeta.siteUrl);
+const canonical = new URL(Astro.url.pathname, siteRoot).toString();
+const socialImage = new URL(base + 'cover-front.png', siteRoot).toString();
+const text = (zh: string, english: string) => (en ? english : zh);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: title,
+      url: canonical,
+      inLanguage: en ? 'en' : 'zh-CN',
+      description,
+    },
+    {
+      '@type': 'Book',
+      name: en ? book.englishTitle : book.title,
+      author: { '@type': 'Person', name: book.author },
+      translator: { '@type': 'Person', name: book.translator },
+      publisher: { '@type': 'Organization', name: en ? siteMeta.publisherEn : siteMeta.publisher },
+      inLanguage: 'zh-CN',
+      url: book.publicationUrl,
+    },
+  ],
+};
 ---
 <!doctype html>
 <html lang={en ? 'en' : 'zh-CN'} data-theme="light">
@@ -27,14 +54,22 @@ const socialImage = Astro.site ? new URL(base + 'cover-front.png', Astro.site).t
     <meta name="author" content={book.maintainer} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:site_name" content="Agentic AI Design Patterns" />
+    <meta property="og:site_name" content={siteMeta.name} />
     <meta property="og:type" content="website" />
-    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta property="og:locale" content={en ? 'en_US' : 'zh_CN'} />
+    <meta property="og:locale:alternate" content={en ? 'zh_CN' : 'en_US'} />
+    <meta property="og:image" content={socialImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-CN" href={new URL(zhHref, siteRoot).toString()} />
+    <link rel="alternate" hreflang="en" href={new URL(enHref, siteRoot).toString()} />
+    <link rel="alternate" hreflang="x-default" href={new URL(zhHref, siteRoot).toString()} />
+    <link rel="alternate" type="application/rss+xml" href={base + (en ? 'en/' : '') + 'rss.xml'} title={en ? 'AIDP Studio RSS' : 'AIDP Studio RSS'} />
     <link rel="icon" type="image/svg+xml" href={base + 'mark.svg'} />
-    <link rel="alternate" hreflang={en ? 'zh-CN' : 'en'} href={alternate} />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <script is:inline>
       (() => {
         const saved = localStorage.getItem('llm-design-patterns-theme-v2');
@@ -45,19 +80,46 @@ const socialImage = Astro.site ? new URL(base + 'cover-front.png', Astro.site).t
   <body data-page={page}>
     <a class="skip-link" href="#main">{en ? 'Skip to content' : '跳到主要内容'}</a>
     <Header en={en} root={root} base={base} alternate={alternate} page={page} />
+    <div class="site-announcement" role="status">
+      <div class="wrap site-announcement-inner">
+        <span class="announcement-dot" aria-hidden="true"></span>
+        <strong>{text('官网 v' + siteMeta.version, 'Website v' + siteMeta.version)}</strong>
+        <span>{text('图书已出版 · 前沿持续更新 · AIDP Studio 规划中', 'Published book · frontier notes updated · AIDP Studio in planning')}</span>
+        <a href={root + 'updates/'}>{text('查看公开路线', 'View public roadmap')} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
       <div class="footer-grid wrap">
+        <div class="footer-brand-block">
+          <a class="brand" href={root} aria-label={en ? 'AIDP Studio home' : 'AIDP Studio 首页'}>
+            <img src={base + 'mark.svg'} alt="" width="38" height="38" />
+            <span class="brand-name">AIDP <strong>Studio</strong><small>LLM DESIGN PATTERNS</small></span>
+          </a>
+          <p>{text('《大模型设计模式》的官方延伸入口：连接阅读、模式、前沿与实践。', 'The official companion to LLM Design Patterns, connecting reading, patterns, frontier research and practice.')}</p>
+        </div>
+        <nav class="footer-links" aria-label={en ? 'Footer navigation' : '页脚导航'}>
+          <a href={root + 'book/'}>{text('图书与目录', 'Book and contents')}</a>
+          <a href={root + 'patterns/'}>{text('设计模式', 'Design patterns')}</a>
+          <a href={root + 'frontier/'}>{text('前沿研究', 'Frontier research')}</a>
+          <a href={root + 'studio/'}>AIDP Studio</a>
+          <a href={root + 'updates/'}>{text('版本与路线', 'Updates and roadmap')}</a>
+          <a href={root + 'faq/'}>FAQ</a>
+          <a href={root + 'license/'}>{text('许可与边界', 'License and boundaries')}</a>
+        </nav>
         <div class="footer-contact">
-          <span>{en ? 'Maintainer' : '维护者'}：{book.maintainer}</span>
-          <a href={`mailto:${book.email}`}>{en ? 'Contact' : '联系方式'}：{book.email}</a>
+          <span>{text('维护者', 'Maintainer')}：{en ? siteMeta.maintainerEn : siteMeta.maintainer}</span>
+          <a href={`mailto:${siteMeta.contact}`}>{siteMeta.contact}</a>
+          <a href={siteMeta.repositoryUrl} target="_blank" rel="noreferrer">GitHub / AIDP-Studio ↗</a>
+          <a href={siteMeta.issuesUrl} target="_blank" rel="noreferrer">{text('反馈与 Issue', 'Feedback and issues')} ↗</a>
         </div>
       </div>
       <div class="footer-bottom wrap">
         <span>© {new Date().getFullYear()} {book.title}</span>
-        <span>{en ? 'Content is subject to the published edition.' : '页面内容以正式出版物为准。'}</span>
+        <span>{text(`官网 v${siteMeta.version} · 更新于 ${siteMeta.updatedAt}`, `Website v${siteMeta.version} · Updated ${siteMeta.updatedAt}`)}</span>
+        <span>{en ? siteMeta.contentNoticeEn : siteMeta.contentNotice}</span>
       </div>
     </footer>
     <script>

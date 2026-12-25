@@ -1,0 +1,78 @@
+---
+import ColumnPage from './ColumnPage.astro';
+import { releases } from '../data/releases';
+import { siteMeta, siteStatuses } from '../data/site';
+
+const { en = false } = Astro.props as { en?: boolean };
+const locale = en ? 'en' : 'zh';
+const t = (zh: string, english: string) => (en ? english : zh);
+const statusLabels = {
+  published: { zh: '已发布', en: 'Published' },
+  updated: { zh: '持续更新', en: 'Continuously updated' },
+  planned: { zh: '规划中', en: 'Planned' },
+  'not-released': { zh: '尚未发行', en: 'Not released' },
+} as const;
+---
+
+<ColumnPage
+  en={en}
+  page="updates"
+  path="updates"
+  title={t('版本与公开路线 · AIDP Studio', 'Updates and public roadmap · AIDP Studio')}
+  description={t('AIDP Studio 官网版本记录、图书状态、前沿更新和软件公开发行路线。', 'AIDP Studio website versions, book status, frontier updates and public software-release roadmap.')}
+  eyebrow={t('PUBLIC INFORMATION · ROADMAP', 'PUBLIC INFORMATION · ROADMAP')}
+  heading={t('先说明状态，再谈下一步', 'State what is public before describing what comes next')}
+  lede={t('公开路线只记录已经批准公开的图书、官网、前沿研究和 AIDP Studio 状态，不把规划中的能力描述为已经发行的产品。', 'The public roadmap records approved book, website, frontier and AIDP Studio status. Planned capabilities are not presented as released products.')}
+  meta={t(`官网 v${siteMeta.version} · 更新于 ${siteMeta.updatedAt}`, `Website v${siteMeta.version} · updated ${siteMeta.updatedAt}`)}
+>
+  <section class="column-section status-section">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('CURRENT STATUS', 'CURRENT STATUS')}</p>
+        <h2>{t('四个状态，保持公开边界清楚', 'Four states keep the public boundary clear')}</h2>
+      </div>
+      <p>{t('图书、研究、Studio 和软件发行分别管理，官网版本不代表软件版本。', 'Book, research, Studio and software release are tracked separately; website version is not software version.')}</p>
+    </div>
+    <div class="status-card-grid">
+      {siteStatuses.map((item) => (
+        <article class={`status-card status-${item.status}`}>
+          <div><span>{item.label[locale]}</span><b>{statusLabels[item.status][locale]}</b></div>
+          <h3>{item.detail[locale]}</h3>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="column-section release-section" id="release-history">
+    <div class="column-section-heading">
+      <div>
+        <p class="eyebrow">{t('WEBSITE RELEASES', 'WEBSITE RELEASES')}</p>
+        <h2>{t('官网版本记录', 'Website release history')}</h2>
+      </div>
+      <p>{t('每次公开上传都应同步更新版本、日期和公开版本记录。', 'Each public upload should update the version, date and public release record together.')}</p>
+    </div>
+    <div class="release-timeline">
+      {releases.map((release) => (
+        <article class="release-entry">
+          <div class="release-entry-marker"><span></span></div>
+          <div class="release-entry-content">
+            <div class="release-entry-meta"><strong>v{release.version}</strong><span>{release.date}</span></div>
+            <h3>{release.title[locale]}</h3>
+            <p>{release.summary[locale]}</p>
+            <ul>{release.highlights.map((highlight) => <li>{highlight[locale]}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="column-section release-boundary-section">
+    <div class="release-boundary-card">
+      <div>
+        <p class="eyebrow">{t('RELEASE BOUNDARY', 'RELEASE BOUNDARY')}</p>
+        <h2>{t('当前没有正式软件安装包、便携包或 CLI 发行版。', 'There is no official installer, portable package or CLI release yet.')}</h2>
+      </div>
+      <p>{t('AIDP Studio 仍处于公开规划阶段。未来发行信息将包含版本、平台、系统要求、许可、校验值和发布日期，并以本页为准。', 'AIDP Studio remains in the public planning stage. Future release information will include version, platform, system requirements, license, checksum and date, with this page as the source of truth.')}</p>
+    </div>
+  </section>
+</ColumnPage>

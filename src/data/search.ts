@@ -88,5 +88,23 @@ export function buildSearchDocuments(locale: Locale): SearchDocument[] {
     });
   });
 
+  const publicPages = locale === 'zh'
+    ? [
+        ['设计模式', '六类设计模式', '按工程问题浏览数据准备、训练效率、质量与对齐、推理、知识整合和 Agentic AI。', 'patterns/'],
+        ['公开路线', '版本与公开路线', '官网版本记录、图书状态、前沿更新和 AIDP Studio 软件发行边界。', 'updates/'],
+        ['常见问题', 'AIDP Studio 常见问题', '关于图书、配套资料、Studio 规划和官网公开边界的说明。', 'faq/'],
+        ['公开信息', '许可与公开边界', '网站、图书、配套资料、品牌和未来软件发行的权利边界。', 'license/'],
+      ]
+    : [
+        ['Patterns', 'Six design pattern families', 'Browse data preparation, training, quality, reasoning, knowledge and Agentic AI patterns.', 'patterns/'],
+        ['Roadmap', 'Updates and public roadmap', 'Website versions, book status, frontier updates and AIDP Studio release boundaries.', 'updates/'],
+        ['FAQ', 'AIDP Studio FAQ', 'Answers about the book, companion material, Studio planning and public boundaries.', 'faq/'],
+        ['Public information', 'License and public boundaries', 'Rights boundaries for the website, book, companion material, brand and future software.', 'license/'],
+      ];
+
+  publicPages.forEach(([type, title, summary, href]) => {
+    docs.push({ type, title, summary, meta: type, href, keywords: `${title} ${summary}` });
+  });
+
   return docs;
 }

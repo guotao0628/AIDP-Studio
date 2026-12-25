@@ -4,6 +4,7 @@ import HeroBackground from '../components/HeroBackground.astro';
 import PatternExplorer from '../components/PatternExplorer.vue';
 import { audiences, book, expertRecommendations, parts, patternFamilies, pick, recommendationPreface } from '../data/book';
 import { frontierTracks, platformChannels, studioModules } from '../data/platform';
+import { learningPath, siteMeta } from '../data/site';
 
 export function getStaticPaths() {
   return [
@@ -60,8 +61,8 @@ const description = t(
         <p class="art-caption">{t('数据 · 模型 · 评估 · 知识 · 行动', 'data · models · evaluation · knowledge · action')}</p>
         <div class="hero-status-card">
           <span>{t('官网状态', 'SITE STATUS')}</span>
-          <strong>{t('已出版 · 持续演进', 'Published · continuously evolving')}</strong>
-          <small>{t('书是起点，实践会继续生长。', 'The book is the starting point; the practice keeps growing.')}</small>
+          <strong>{t('图书已出版 · Studio 规划中', 'Book published · Studio in planning')}</strong>
+          <small>{t(`官网 v${siteMeta.version} · ${siteMeta.updatedAt}`, `Website v${siteMeta.version} · ${siteMeta.updatedAt}`)}</small>
         </div>
       </div>
     </div>
@@ -92,6 +93,26 @@ const description = t(
     </div>
   </section>
 
+  <section class="learning-path-section wrap" id="learning-path">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow">{t('THE LEARNING PATH', 'THE LEARNING PATH')}</p>
+        <h2>{t('从阅读进入系统实践', 'Move from reading into system practice')}</h2>
+      </div>
+      <p>{t('把官网组织成一条可回到工程问题的路径：先读全局，再理解模式，最后进入前沿与实践。', 'Follow a path that returns to engineering questions: read the whole view, understand patterns, then enter frontier research and practice.')}</p>
+    </div>
+    <div class="learning-path-grid">
+      {learningPath.map((step) => (
+        <a class="learning-path-card" href={`${base}${en ? 'en/' : ''}${step.href}`} data-reveal>
+          <span>{step.index}</span>
+          <h3>{pick(step.title, locale)}</h3>
+          <p>{pick(step.summary, locale)}</p>
+          <i aria-hidden="true">↗</i>
+        </a>
+      ))}
+    </div>
+  </section>
+
   <section class="system-section" id="patterns">
     <div class="wrap">
       <div class="section-heading" data-reveal>
@@ -108,7 +129,7 @@ const description = t(
         </div>
         <div class="family-grid">
           {patternFamilies.map((family, index) => (
-            <article class:list={['family-card', family.tone, { featured: index === 5 }]}>
+            <a class:list={['family-card', family.tone, { featured: index === 5 }]} href={`${base}${en ? 'en/' : ''}patterns/#pattern-family-${family.slug}`}>
               <div class="family-top"><span>{family.index}</span><span class="family-signal"></span></div>
               <h3>{pick(family, locale)}</h3>
               <p>{[
@@ -120,7 +141,7 @@ const description = t(
                 t('让系统能够自主决策、使用工具并行动。', 'Let systems decide, use tools and act.'),
               ][index]}</p>
               <span class="family-arrow" aria-hidden="true">+</span>
-            </article>
+            </a>
           ))}
         </div>
       </div>
@@ -183,6 +204,13 @@ const description = t(
     <div class="frontier-note" data-reveal>
       <span class="frontier-note-mark" aria-hidden="true">+</span>
       <p>{t('更新原则：把新技术放回模式、证据、边界与责任中讨论。', 'Editorial principle: discuss new technology through patterns, evidence, boundaries and responsibility.')}</p>
+    </div>
+    <div class="frontier-update-banner" data-reveal>
+      <div>
+        <p class="eyebrow">{t('PUBLIC ROADMAP', 'PUBLIC ROADMAP')}</p>
+        <h3>{t('查看官网版本、内容状态与 AIDP Studio 路线', 'See website versions, content status and the AIDP Studio path')}</h3>
+      </div>
+      <a class="button button-ghost" href={`${base}${en ? 'en/' : ''}updates/`}>{t('查看公开路线', 'View roadmap')} ↗</a>
     </div>
   </section>
 
