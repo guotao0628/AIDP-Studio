@@ -13,8 +13,8 @@ const labels = en
 <header class="site-header">
   <div class="header-bar wrap">
     <a class="brand" href={root} aria-label={en ? 'LLM Design Patterns home' : '大模型设计模式首页'}>
-      <img src={base + 'mark.svg'} alt="" width="34" height="34" />
-      <span>LLM <strong>Design Patterns</strong></span>
+      <img src={base + 'mark.svg'} alt="" width="38" height="38" />
+      <span class="brand-name">LLM <strong>Design Patterns</strong></span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label={en ? 'Main navigation' : '主导航'}>
       <a href={root + '#mission'} class={page === 'home' ? 'list-active' : undefined}>{labels.mission}</a>
@@ -43,7 +43,7 @@ const labels = en
   themeButton?.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
-    localStorage.setItem('llm-design-patterns-theme', next);
+    localStorage.setItem('llm-design-patterns-theme-v2', next);
   });
   menuButton?.addEventListener('click', () => {
     const open = navigation?.classList.toggle('is-open') ?? false;

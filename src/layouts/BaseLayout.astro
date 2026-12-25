@@ -17,7 +17,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
 const socialImage = Astro.site ? new URL(base + 'cover-front.png', Astro.site).toString() : undefined;
 ---
 <!doctype html>
-<html lang={en ? 'en' : 'zh-CN'} data-theme="dark">
+<html lang={en ? 'en' : 'zh-CN'} data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -37,9 +37,8 @@ const socialImage = Astro.site ? new URL(base + 'cover-front.png', Astro.site).t
     <title>{title}</title>
     <script is:inline>
       (() => {
-        const saved = localStorage.getItem('llm-design-patterns-theme');
-        const prefersLight = matchMedia('(prefers-color-scheme: light)').matches;
-        document.documentElement.dataset.theme = saved || (prefersLight ? 'light' : 'dark');
+        const saved = localStorage.getItem('llm-design-patterns-theme-v2');
+        document.documentElement.dataset.theme = saved || 'light';
       })();
     </script>
   </head>
@@ -51,21 +50,9 @@ const socialImage = Astro.site ? new URL(base + 'cover-front.png', Astro.site).t
     </main>
     <footer class="site-footer">
       <div class="footer-grid wrap">
-        <div>
-          <a class="footer-brand" href={root}>
-            <img src={base + 'mark.svg'} alt="" width="34" height="34" />
-            <span>{book.title}</span>
-          </a>
-          <p>{en ? 'The official site for the book, the Agentic AI frontier and the AIDP Studio roadmap.' : '本书译著、Agentic AI 前沿与 AIDP Studio 路线的官方网站。'}</p>
-        </div>
         <div class="footer-contact">
           <span>{en ? 'Maintainer' : '维护者'}：{book.maintainer}</span>
           <a href={`mailto:${book.email}`}>{en ? 'Contact' : '联系方式'}：{book.email}</a>
-        </div>
-        <div class="footer-meta">
-          <span>{book.publisher}</span>
-          <span>{en ? 'Author' : '作者'}：{book.author}</span>
-          <span>{en ? 'Translator' : '译者'}：{book.translator}</span>
         </div>
       </div>
       <div class="footer-bottom wrap">

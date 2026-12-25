@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import FlowDiagram from '../components/FlowDiagram.astro';
+import HeroBackground from '../components/HeroBackground.astro';
 import PatternExplorer from '../components/PatternExplorer.vue';
 import { audiences, book, expertRecommendations, parts, patternFamilies, pick, recommendationPreface } from '../data/book';
 import { frontierTracks, platformChannels, studioModules } from '../data/platform';
@@ -29,6 +29,7 @@ const description = t(
   description={description}
 >
   <section class="hero-section" id="book">
+    <HeroBackground />
     <div class="hero-grid wrap">
       <div class="hero-copy" data-reveal>
         <p class="eyebrow hero-eyebrow">{t('Agentic AI 设计模式 · 官方网站', 'Agentic AI Design Patterns · Official site')}</p>
@@ -53,7 +54,6 @@ const description = t(
       </div>
       <div class="hero-art" data-reveal>
         <div class="hero-art-glow"></div>
-        <FlowDiagram />
         <div class="cover-frame">
           <img src={base + 'cover-front.png'} alt={t('《大模型设计模式》书封正面', 'Front cover of LLM Design Patterns')} />
         </div>
