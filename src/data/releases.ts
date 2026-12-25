@@ -10,6 +10,19 @@ export type ReleaseRecord = {
 
 export const releases: ReleaseRecord[] = [
   {
+    version: '0.2.3',
+    date: '2026-12-25',
+    title: { zh: '补充图书购买入口', en: 'Add book purchase links' },
+    summary: {
+      zh: '在首页和图书目录页补充京东搜索购买与淘宝购买入口，方便读者购买正式出版物。',
+      en: 'Add JD search and Taobao purchase links to the home page and book contents page for readers buying the published edition.',
+    },
+    highlights: [
+      { zh: '新增京东按书名搜索购买入口', en: 'Added a JD title-search purchase entry' },
+      { zh: '新增淘宝购买短链并保留出版社详情入口', en: 'Added the Taobao short link while retaining publisher details' },
+    ],
+  },
+  {
     version: '0.2.2',
     date: '2026-12-25',
     title: { zh: 'Pages 发布链路修复', en: 'Pages deployment pipeline fix' },
