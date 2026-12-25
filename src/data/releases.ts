@@ -10,6 +10,19 @@ export type ReleaseRecord = {
 
 export const releases: ReleaseRecord[] = [
   {
+    version: '0.2.1',
+    date: '2026-12-25',
+    title: { zh: '发布流程修复', en: 'Release workflow fix' },
+    summary: {
+      zh: '补充 GitHub Actions 的完整历史检查，使版本规约能够读取上一提交并继续完成 Pages 发布。',
+      en: 'Fetch the complete Git history in GitHub Actions so the version policy can read the previous commit and complete Pages deployment.',
+    },
+    highlights: [
+      { zh: '修复版本规约在浅克隆中的失败', en: 'Fixed version-policy failure in shallow checkouts' },
+      { zh: '网站版本升级至 0.2.1', en: 'Bumped the website version to 0.2.1' },
+    ],
+  },
+  {
     version: '0.2.0',
     date: '2026-12-25',
     title: { zh: '门户化升级', en: 'Portal foundation' },
