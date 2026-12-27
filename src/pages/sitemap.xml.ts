@@ -1,8 +1,9 @@
+import {frontierArticles} from '../data/frontier';
 import { siteMeta } from '../data/site';
 
 export const prerender = true;
 
-const routes = ['', 'book/', 'patterns/', 'frontier/', 'studio/', 'updates/', 'faq/', 'license/', 'search/', 'materials/agentic-ai-design-patterns/'];
+const routes = ['foreword/', ...frontierArticles.map(a=>'frontier/'+a.slug+'/'), '', 'book/', 'patterns/', 'frontier/', 'studio/', 'updates/', 'faq/', 'license/', 'search/', 'materials/agentic-ai-design-patterns/'];
 const escapeXml = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 
 export function GET() {

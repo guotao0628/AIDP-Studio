@@ -1,0 +1,56 @@
+---
+import {contents} from '../data/contents';
+import {patternFamilies} from '../data/book';
+const {en,root}=Astro.props as {en:boolean;root:string};
+const lang=en?'en':'zh';
+const t=(zh:string,us:string)=>en?us:zh;
+const chapters=contents.flatMap(p=>p.chapters);
+const edges=[0,6,13,19,25,29,30];
+const polar=(i:number,r:number)=>[600+r*Math.cos(i*Math.PI/3),490+r*Math.sin(i*Math.PI/3)];
+---
+<div class="tools atlas-modes">
+  {['flow','graph','tree','list'].map((id,i)=><button id={id==='list'?'view-mode':undefined} data-mode={id} class="utility" aria-pressed={i===0}>{(en?['Flow','Graph','Contents tree','List']:['流程图','知识图谱','树状目录','列表'])[i]}</button>)}
+  <button class="utility" id="present">{t('全屏演示','Present')}</button>
+  <button class="utility" data-export="svg">{t('导出图谱','Export graph')} · SVG</button>
+  <button class="utility" data-export="png">PNG</button>
+</div>
+<div id="graph" hidden>
+  <svg id="network" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 980" width="1200" height="980" font-family="Arial, Microsoft YaHei, sans-serif" text-anchor="middle" aria-label={t('六类模式与三十章','Six families and thirty chapters')}>
+    <rect width="1200" height="980" rx="24" fill="var(--bg-deep)"/>
+    <text x="48" y="55" fill="var(--muted)" font-size="18" text-anchor="start" letter-spacing="3">AIDP　/　ATLAS</text>
+    {[156,310,424].map(r=><circle cx="600" cy="490" r={r} stroke="var(--line-bright)" stroke-dasharray="4 9" fill="none"/>)}
+    {patternFamilies.map((f,i)=>{
+      const [x,y]=polar(i,285);
+      const count=edges[i+1]-edges[i];
+      return <g data-branch={i}>
+        <path d={'M600 490L'+x+' '+y} stroke="var(--line-bright)" stroke-width="3"/>
+        {chapters.slice(edges[i],edges[i+1]).map((ch,j)=>{
+          const [cx,cy]=polar(i+(j-(count-1)/2)*.131,437);
+          return <g><line x1={x} y1={y} x2={cx} y2={cy} stroke="var(--line-bright)" stroke-width="2"/>
+            <a href={root+'book/#book-chapter-'+ch.number} aria-label={ch.title[lang]}>
+              <title>{ch.title[lang]}</title><circle cx={cx} cy={cy} r="24" fill="var(--panel)" stroke="var(--line-bright)" stroke-width="2"/>
+              <text x={cx} y={cy+7} fill="var(--ink)" font-size="20">{ch.number}</text>
+            </a>
+          </g>
+        })}
+        <a href={root+'patterns/#pattern-family-'+f.slug} data-family={i}>
+          <rect x={x-118} y={y-26} width="236" height="52" rx="26" fill="var(--panel)" stroke="var(--line-bright)" stroke-width="2"/>
+          <text x={x} y={y+6} font-size={en?15:20} fill="var(--ink)" font-weight="bold">{f[lang]}</text>
+        </a>
+      </g>
+    })}
+    <circle cx="600" cy="490" r="105" fill="var(--ink)" stroke="var(--ink)" stroke-width="2"/>
+    <text x="600" y="487" font-size="23" fill="var(--bg)" font-weight="bold">{t('大模型设计模式','LLM Patterns')}</text>
+    <text x="600" y="520" font-size="16" fill="var(--bg)">06 / 30</text>
+  </svg>
+  <div id="graph-panel" aria-live="polite"></div>
+</div>
+<div id="tree" hidden>
+  {contents.map(part=><details>
+    <summary>{part.number}　{part.title[lang]}</summary>
+    {part.chapters.map(ch=><details data-tree={ch.number}>
+      <summary>{ch.number}　{ch.title[lang]}　·　p. {ch.page}</summary>
+      {ch.entries.map(row=><a href={root+'book/#book-chapter-'+ch.number}>{row.number}　{row.title[lang]}　·　p. {row.page}</a>)}
+    </details>)}
+  </details>)}
+</div>

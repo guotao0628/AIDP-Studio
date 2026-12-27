@@ -19,6 +19,18 @@ const t = (zh: string, english: string) => (en ? english : zh);
   lede={t('这里不是新闻流，而是围绕模式、证据、边界与责任持续整理的专题栏目。每篇文章都应能回到系统设计与工程判断。', 'This is not a news feed. It is a curated column on patterns, evidence, boundaries and responsibility, with every note returning to system design and engineering judgment.')}
   meta={t('持续更新 · 专题文章 · 可回溯', 'Continuously updated · essays · traceable')}
 >
+  <div class="tools topics">
+    <button class="utility" data-topic="all" aria-pressed="true">{t('全部专题','All topics')}</button>
+    {frontierArticles.map((a,i)=><button class="utility" data-topic={i} aria-pressed="false">{pick(a.kind,locale)}</button>)}
+  </div>
+  <nav class="journal issue">
+    {frontierArticles.map((article,i)=><a href={'./'+article.slug+'/'}>
+      <img src={import.meta.env.BASE_URL+'art/issue-'+i+'.svg'} alt="" width="600" height="240"/>
+      <small>{pick(article.kind,locale)} · {pick(article.readTime,locale)}</small>
+      <h3>{pick(article.title,locale)} ↗</h3>
+      <p>{pick(article.summary,locale)}</p>
+    </a>)}
+  </nav>
   <section class="column-section frontier-method-section">
     <div class="column-section-heading">
       <div>
@@ -61,16 +73,17 @@ const t = (zh: string, english: string) => (en ? english : zh);
             </div>
           </header>
           <p class="frontier-article-summary">{pick(article.summary, locale)}</p>
-          <div class="frontier-article-body">
-            {article.sections.map((section) => (
-              <section>
-                <h3>{pick(section.title, locale)}</h3>
-                {section.paragraphs.map((paragraph) => <p>{pick(paragraph, locale)}</p>)}
-              </section>
-            ))}
-          </div>
+          <a class="text-link" href={'./'+article.slug+'/'}>{t('阅读全文','Read article')} →</a>
         </article>
       ))}
     </div>
   </section>
 </ColumnPage>
+
+<script>
+  const topics=document.querySelectorAll<HTMLButtonElement>('[data-topic]');
+  topics.forEach(b=>b.onclick=()=>{
+    topics.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
+    for(const selector of ['.issue a','.frontier-article']) document.querySelectorAll<HTMLElement>(selector).forEach((el,i)=>el.hidden=b.dataset.topic!=='all'&&Number(b.dataset.topic)!==i);
+  });
+</script>

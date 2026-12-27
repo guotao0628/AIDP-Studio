@@ -61,7 +61,7 @@ export function buildSearchDocuments(locale: Locale): SearchDocument[] {
       title: text(pattern.name, locale),
       summary: text(pattern.summary, locale),
       meta: `${text(pattern.family, locale)} · ${pattern.chapters}`,
-      href: 'book/#pattern-index',
+      href: 'book/#book-chapter-'+Number(pattern.chapters.split('—')[0]),
       keywords: `${text(pattern.name, locale)} ${text(pattern.family, locale)} ${text(pattern.summary, locale)}`,
     });
   });
@@ -72,7 +72,7 @@ export function buildSearchDocuments(locale: Locale): SearchDocument[] {
       title: text(article.title, locale),
       summary: text(article.summary, locale),
       meta: `${text(article.kind, locale)} · ${text(article.readTime, locale)}`,
-      href: `frontier/#article-${article.slug}`,
+      href: `frontier/${article.slug}/`,
       keywords: `${text(article.title, locale)} ${text(article.summary, locale)}`,
     });
   });
@@ -106,5 +106,20 @@ export function buildSearchDocuments(locale: Locale): SearchDocument[] {
     docs.push({ type, title, summary, meta: type, href, keywords: `${title} ${summary}` });
   });
 
+  docs.push({type:'AIDP',title:locale==='zh'?'我的阅读':'My reading',summary:locale==='zh'?'笔记、收藏与进度':'Notes, bookmarks and progress',meta:'AIDP',href:'reading/',keywords:'biji shoucang notes favorites'});
+  docs.push({type:'AIDP',title:locale==='zh'?'推荐序':'Foreword',summary:locale==='zh'?'阅读推荐序':'Read the foreword',meta:'AIDP',href:'foreword/',keywords:'tuijianxu preface'});
+  const aliases=[
+    ['智能体','agentic','zhinengti','agent','代理'],
+    ['rag','检索增强生成','jiansuozengqiang','retrieval augmented generation'],
+    ['fine-tuning','微调','weitiao','finetuning','sft'],
+    ['量化','quantization','lianghua'],['评估','evaluation','pinggu','eval'],
+    ['数据清洗','data cleaning','shujuqingxi'],['数据增强','data augmentation','shujuzengqiang'],
+    ['推理','reasoning','tuili'],['大模型','llm','damoxing'],['思维链','cot','siweilian'],
+    ['对齐','alignment','duiqi'],['反思','reflection','fansi'],['知识','knowledge','zhishi']
+  ];
+  for(const doc of docs){
+    const content=(doc.title+' '+doc.keywords).toLowerCase();
+    doc.keywords+=' '+aliases.filter(group=>group.some(q=>content.includes(q))).flat().join(' ');
+  }
   return docs;
 }

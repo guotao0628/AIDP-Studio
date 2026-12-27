@@ -8,7 +8,7 @@ const guideHtml = guideHtmlSource
   .replaceAll('精简版', '本资料')
   .replaceAll('/materials/agentic-ai-design-patterns/media/', `${base}materials/agentic-ai-design-patterns/media-themed/`)
   .replace(/<h2 id="guide-section-3"[^>]*>作者<\/h2><p class="guide-body">[\s\S]*?<\/p>/, '')
-  .replaceAll('<img ', '<img decoding="async" ');
+  .replaceAll('<img ', '<img loading="lazy" decoding="async" ');
 const guideToc = Array.from(guideHtml.matchAll(/<h2\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)).map((match) => {
   const title = match[2].replace(/<[^>]+>/g, '').trim();
   const kind = title.includes('部分') ? 'part' : title.startsWith('第') ? 'chapter' : 'frontmatter';

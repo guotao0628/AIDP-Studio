@@ -11,7 +11,7 @@ export function buildRss(locale: Locale, origin: string, base: string) {
   const items = frontierArticles.map((article) => {
     const articleTitle = article.title[locale];
     const articleSummary = article.summary[locale];
-    const link = `${origin}${base}/${prefix}frontier/#article-${article.slug}`;
+    const link = `${origin}${base}/${prefix}frontier/${article.slug}/`;
     return `<item><title>${escapeXml(articleTitle)}</title><description>${escapeXml(articleSummary)}</description><link>${escapeXml(link)}</link><guid isPermaLink="true">${escapeXml(link)}</guid><pubDate>${new Date(`${siteMeta.updatedAt}T00:00:00Z`).toUTCString()}</pubDate></item>`;
   }).join('');
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${escapeXml(title)}</title><link>${escapeXml(`${origin}${base}/${prefix}`)}</link><description>${escapeXml(description)}</description><language>${locale === 'en' ? 'en' : 'zh-CN'}</language>${items}</channel></rss>`;

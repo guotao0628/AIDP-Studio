@@ -1,0 +1,12 @@
+---
+const {en,chapter=false} = Astro.props as {en:boolean;chapter?:boolean};
+---
+<div class="reader-tools">
+  {!chapter && <button class="utility" data-bookmark>{en?'Save':'收藏'}</button>}
+  <select data-state aria-label={en?'Reading status':'阅读状态'}>
+    {(en?['To read','Reading','Read']:['待读','在读','已读']).map((label,i)=><option value={i}>{label}</option>)}
+  </select>
+  <details><summary>{en?'Personal notes':'本地笔记'}</summary>
+    <textarea rows="4" maxlength="10000" aria-label={en?'Notes':'笔记'} placeholder={en?'Saved in this browser only':'仅在本浏览器自动保存'}></textarea>
+  </details>
+</div>

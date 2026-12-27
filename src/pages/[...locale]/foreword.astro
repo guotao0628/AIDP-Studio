@@ -1,0 +1,5 @@
+---
+import Essay from '../../components/Essay.astro';
+export function getStaticPaths(){return [undefined,'en'].map(locale=>({params:{locale}}))}
+---
+<Essay en={Astro.params.locale==='en'}/>

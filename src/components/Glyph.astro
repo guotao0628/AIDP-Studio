@@ -1,0 +1,13 @@
+---
+const paths={
+  desktop:'M2 4h20v13H2z M8 21h8 M12 17v4 M5 8h7 M5 12h3',
+  cli:'M2 4h20v16H2z M6 9l3 3-3 3 M12 15h5',
+  library:'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',
+  book:'M12 6Q7 2 2 4v14q5-2 10 2 5-4 10-2V4q-5-2-10 2v14',
+  arrow:'M4 12h16m-6-6 6 6-6 6',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20 M12 2Q3 12 12 22Q21 12 12 2'
+};
+const {name}=Astro.props as {name:keyof typeof paths};
+---
+<svg class="glyph" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d={paths[name]}/></svg>

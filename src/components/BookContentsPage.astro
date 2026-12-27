@@ -1,4 +1,5 @@
 ---
+import ReaderTools from './ReaderTools.astro';
 import ColumnPage from './ColumnPage.astro';
 import { book, pick } from '../data/book';
 import { contents } from '../data/contents';
@@ -71,6 +72,19 @@ const t = (zh: string, english: string) => (en ? english : zh);
       <span id="book-filter-count">{t('30 个章节', '30 chapters')}</span>
     </div>
 
+    <div class="reading-grid">
+      <aside class="shelf">
+        <div class="tools">
+          <button class="utility" data-expand>{t('全部展开','Expand all')}</button>
+          <button class="utility" data-collapse>{t('全部折叠','Collapse all')}</button>
+        </div>
+        {contents.map(p=><a href={'#book-part-'+p.number}>{p.number}　{pick(p.title,locale)}</a>)}
+        <a id="resume" hidden></a>
+        <a class="text-link" href="../reading/">{t('我的阅读','My reading')} ↗</a>
+        <strong>{t('我的收藏','Saved chapters')}</strong>
+        <small id="local-note">{t('仅保存在本浏览器','Saved in this browser only')}</small>
+        <div id="saved"></div>
+      </aside>
     <div class="book-toc-list" id="book-toc-list">
       {contents.map((part) => (
         <section class="book-part" id={`book-part-${part.number}`} data-book-part>
@@ -81,12 +95,19 @@ const t = (zh: string, english: string) => (en ? english : zh);
           </header>
           <div class="book-chapter-list">
             {part.chapters.map((chapter) => (
-              <details class="book-chapter" id={`book-chapter-${chapter.number}`} data-book-chapter data-search={`${pick(chapter.title, locale)} ${chapter.entries.map((entry) => pick(entry.title, locale)).join(' ')}`} open>
+              <details class="book-chapter" id={`book-chapter-${chapter.number}`} data-book-chapter data-search={`${chapter.number} ${pick(chapter.title, locale)} ${chapter.entries.map((entry) => pick(entry.title, locale)).join(' ')}`} open>
                 <summary>
                   <span>{en ? `Chapter ${chapter.number}` : `第${chapter.number}章`}</span>
                   <strong>{pick(chapter.title, locale)}</strong>
                   <em>{chapter.page}</em>
                 </summary>
+                <div class="tools">
+                  <button class="utility" data-save aria-pressed="false">{t('收藏','Save')}</button>
+                  <button class="utility" data-copy>{t('复制链接','Copy link')}</button>
+                  {+chapter.number>1 && <a href={'#book-chapter-'+(+chapter.number-1)}>← {t('上一章','Previous')}</a>}
+                  {+chapter.number<30 && <a href={'#book-chapter-'+(+chapter.number+1)}>{t('下一章','Next')} →</a>}
+                </div>
+                <ReaderTools en={en} chapter/>
                 <ol>
                   {chapter.entries.map((entry) => (
                     <li class:list={[`toc-level-${entry.level}`]}>
@@ -103,13 +124,14 @@ const t = (zh: string, english: string) => (en ? english : zh);
         </section>
       ))}
     </div>
+    </div>
     <p class="filter-empty" id="book-filter-empty" hidden>{t('没有匹配的目录项。', 'No contents matched your search.')}</p>
   </section>
 </ColumnPage>
 
 <script>
   const filter = document.querySelector<HTMLInputElement>('#book-filter');
-  const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-book-chapter]'));
+  const chapters = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-book-chapter]'));
   const parts = Array.from(document.querySelectorAll<HTMLElement>('[data-book-part]'));
   const count = document.querySelector<HTMLElement>('#book-filter-count');
   const empty = document.querySelector<HTMLElement>('#book-filter-empty');
@@ -121,6 +143,17 @@ const t = (zh: string, english: string) => (en ? english : zh);
       const matches = !query || (chapter.dataset.search ?? '').toLocaleLowerCase().includes(query);
       chapter.hidden = !matches;
       if (matches) visible += 1;
+      if (matches && query) chapter.open=true;
+      chapter.querySelectorAll('summary strong, li span:nth-child(2)').forEach(el=>{
+        const title=el.textContent ?? '';
+        const at=title.toLowerCase().indexOf(query);
+        el.textContent=title;
+        if (query && at>=0) {
+          const mark=document.createElement('mark');
+          mark.textContent=title.slice(at,at+query.length);
+          el.replaceChildren(title.slice(0,at),mark,title.slice(at+query.length));
+        }
+      });
     });
     parts.forEach((part) => {
       part.hidden = !part.querySelector('[data-book-chapter]:not([hidden])');
@@ -130,4 +163,6 @@ const t = (zh: string, english: string) => (en ? english : zh);
   };
 
   filter?.addEventListener('input', applyFilter);
+  import { setupShelf } from '../reading';
+  setupShelf(chapters, filter!, applyFilter);
 </script>

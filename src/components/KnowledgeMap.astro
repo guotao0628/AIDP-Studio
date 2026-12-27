@@ -1,0 +1,56 @@
+---
+import AtlasViews from './AtlasViews.astro';
+import {contents} from '../data/contents';
+import { patternFamilies, parts } from '../data/book';
+import { patternCatalog } from '../data/search';
+const { en, root } = Astro.props as {en:boolean; root:string};
+const lang = en ? 'en' : 'zh';
+const chapters = parts.flatMap(p=>p.chapters);
+const edges = [0,6,13,19,25,29,30];
+const questions = en ? [
+  'How do you turn raw data into reliable training examples?',
+  'How can a model fit a limited compute budget?',
+  'How do you check quality and bias?',
+  'How can an agent break down a complex problem?',
+  'How do you retrieve and validate external knowledge?',
+  'How does an agent choose and carry out its next action?'
+] : [
+  '原始数据如何变成可靠的训练样本？','算力有限，如何调整训练与部署方案？','如何检验模型质量与偏差？',
+  '如何将复杂问题拆成可执行的步骤？','如何检索并验证外部知识？','智能体如何决定下一步行动？'
+];
+const icons = [
+  'M3 6 12 2l9 4-9 4z M3 12l9 4 9-4 M3 18l9 4 9-4',
+  'M3 7h18 M3 17h18 M8 4v6 M16 14v6',
+  'M3 12l6 6L21 5 M3 21h18',
+  'M12 22V10 M4 4v5l8 5 8-5V4 M9 5h6',
+  'M12 6Q8 2 2 4v15q6-2 10 2 4-4 10-2V4q-6-2-10 2v15',
+  'M12 2v4 M3 6h18v13H3z M8 10v3 M16 10v3 M9 16h6'
+];
+---
+<section class="atlas" id="patterns">
+  <div class="wrap">
+    <p class="eyebrow">01 — 06 ／ PATTERN ATLAS</p>
+    <div class="tools">
+      <h2>{en?'Pattern atlas':'六类设计模式知识地图'}</h2>
+      <input type="search" id="node-search" aria-label={en?'Find a pattern':'定位模式'} placeholder={en?'Search, e.g. RAG':'搜索模式或章节，如 RAG'}/>
+    </div>
+    <AtlasViews en={en} root={root}/>
+    <div class="nodes">
+      {patternFamilies.map((family,i)=>
+        <div class="node">
+          <button aria-controls={'family-'+i} aria-expanded={i===0}>
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d={icons[i]}/></svg>
+            <small>{family.index}</small><strong>{family[lang]}</strong>
+          </button>
+          <div class="node-info" id={'family-'+i} hidden={i!==0}>
+            <a class="text-link" href={root+'patterns/#pattern-family-'+family.slug}>{family[lang]} ↗</a>
+            <h3>{questions[i]}</h3>
+            <p>{patternCatalog.filter(p=>p.family.zh===family.zh).map(p=>p.name[lang]).join(' · ')}</p>
+            {chapters.slice(edges[i],edges[i+1]).map(ch=><a href={root+'book/#book-chapter-'+Number(ch.number)}>{ch.number}　{ch.title[lang]} · p. {contents.flatMap(p=>p.chapters)[Number(ch.number)-1].page}</a>)}
+          </div>
+        </div>)}
+    </div>
+    <p id="no-node" role="status" hidden>{en?'No matching topics':'没有匹配的模式或章节'}</p>
+  </div>
+</section>
+<script>import "../client/atlas";</script>

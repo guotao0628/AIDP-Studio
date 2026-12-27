@@ -10,6 +10,36 @@ export type ReleaseRecord = {
 
 export const releases: ReleaseRecord[] = [
   {
+    version: '0.4.1',
+    date: '2026-12-27',
+    title: { zh: 'UI 3.1 Minimal · 极简阅读界面', en: 'UI 3.1 Minimal · A quieter reading experience' },
+    summary: { zh: '统一三套主题的蓝色与中性色，精简首页、专家推荐和阅读中心的排版。', en: 'One blue accent across three themes, with refined typography on the homepage, endorsements and reading room.' },
+    highlights: [
+      { zh: '知识图谱聚焦当前分支，导出沿用所选主题', en: 'The graph highlights the selected branch and exports in the active theme' },
+      { zh: '精简装饰与动效，优化双语导航和小屏阅读', en: 'Fewer decorative effects and improved bilingual navigation and mobile reading' }
+    ],
+  },
+  {
+    version: '0.4.0',
+    date: '2026-12-27',
+    title: {zh:'UI 3.0 · 知识图谱与我的阅读',en:'UI 3.0 · Knowledge graph and reading room'},
+    summary: {zh:'新增纸张主题、独立专题文章与阅读中心，支持本地笔记和进度管理。',en:'Explore the paper theme, standalone articles and local progress and notes.'},
+    highlights: [
+      {zh:'支持图谱全屏展示、目录树及 SVG 和 PNG 导出',en:'Explore the contents tree, present the graph and export SVG or PNG'},
+      {zh:'改进双语检索、推荐序阅读和产品概念演示',en:'Improved bilingual search, foreword reader and concept demo'}
+    ],
+  },
+  {
+    version: '0.3.0',
+    date: '2026-12-27',
+    title: { zh: '新版首页与交互式阅读目录', en: 'New homepage and interactive reading desk' },
+    summary: { zh: '重排图书、专家推荐与技术前沿，统一中英文深浅主题。', en: 'A new layout for the book, endorsements and research in both languages and themes.' },
+    highlights: [
+      { zh: '从六类模式直达出版目录，支持站内快捷检索', en: 'Explore six pattern families and search with a keyboard shortcut' },
+      { zh: '章节收藏与最近访问记录保存在本浏览器', en: 'Save chapters and resume reading in this browser' },
+    ],
+  },
+  {
     version: '0.2.3',
     date: '2026-12-25',
     title: { zh: '补充图书购买入口', en: 'Add book purchase links' },

@@ -1,0 +1,8 @@
+---
+import Essay from '../../../components/Essay.astro';
+import {frontierArticles} from '../../../data/frontier';
+export function getStaticPaths(){
+  return frontierArticles.flatMap((a,index)=>[undefined,'en'].map(locale=>({params:{locale,slug:a.slug},props:{index}})));
+}
+---
+<Essay en={Astro.params.locale==='en'} index={Astro.props.index}/>

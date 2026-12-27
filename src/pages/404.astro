@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<BaseLayout page="404" title="404 · AIDP Studio" description="页面未找到 · Page not found">
+<section class="wrap lost"><img src={base+'art/issue-2.svg'} width="380" alt=""/>
+<h1>404</h1><p>未找到该页面 · Page not found</p>
+<div class="tools"><a class="button button-primary" href={base}>返回首页</a><a class="button" href={base+'en/'}>English home</a></div></section>
+</BaseLayout>

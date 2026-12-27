@@ -29,7 +29,8 @@ const searchData = JSON.stringify(buildSearchDocuments(locale));
     <p class="search-help" id="search-help">{t('多个关键词用空格分隔，结果按标题匹配与内容相关度排序。', 'Separate keywords with spaces; results are ranked by title matches and content relevance.')}</p>
     <p class="search-status" id="search-status" aria-live="polite">{t('输入关键词开始检索。', 'Enter a keyword to search.')}</p>
     <div class="search-results" id="search-results" role="list"></div>
-    <p class="filter-empty" id="search-empty" hidden>{t('没有匹配结果。请尝试更短的关键词。', 'No matching results. Try a shorter keyword.')}</p>
+    <div class="tools suggestions">{['RAG','Agentic','ReAct',t('微调','Fine-tuning'),t('评估','Evaluation')].map(tag=><button class="utility" data-suggest>{tag}</button>)}</div>
+    <p class="filter-empty" style={'--empty-art:url("'+base+'art/issue-0.svg")'} id="search-empty" hidden>{t('没有匹配结果。请尝试更短的关键词。', 'No matching results. Try a shorter keyword.')}</p>
   </section>
 </ColumnPage>
 
@@ -143,4 +144,14 @@ const searchData = JSON.stringify(buildSearchDocuments(locale));
     }
     if (empty) empty.hidden = matched.length > 0;
   });
+  document.querySelectorAll('[data-suggest]').forEach(button=>button.addEventListener('click',()=>{
+    searchInput.value=button.textContent;
+    searchInput.dispatchEvent(new Event('input'));
+    searchInput.focus();
+  }));
+  const initial = new URLSearchParams(location.search).get('q');
+  if(initial && searchInput){
+    searchInput.value=initial;
+    searchInput.dispatchEvent(new Event('input'));
+  }
 </script>

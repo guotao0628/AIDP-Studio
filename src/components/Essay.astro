@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReaderTools from './ReaderTools.astro';
+import {frontierArticles} from '../data/frontier';
+import {book,recommendationPreface as fore} from '../data/book';
+const {en,index=-1}=Astro.props as {en:boolean;index?:number};
+const lang=en?'en':'zh';
+const t=(zh:string,us:string)=>en?us:zh;
+const a=frontierArticles[index];
+const next=frontierArticles[(index+1)%frontierArticles.length];
+const title=a?a.title[lang]:fore.title[lang];
+const summary=a?a.summary[lang]:fore.author+' · '+fore.role[lang];
+const root=import.meta.env.BASE_URL.replace(/\/?$/, '/')+(en?'en/':'');
+const chapter=[30,1,14][index];
+---
+<BaseLayout en={en} page={a?'article':'foreword'} path={a?'frontier/'+a.slug:'foreword'} title={title} description={summary}>
+  <article class="wrap essay" data-entry={a?'article-'+a.slug:'foreword'}>
+    <a class="eyebrow" href={root+(a?'frontier/':'#recommendations')}>← {a?t('前沿研究','Frontier research'):t('专家推荐','Endorsements')}</a>
+    <h1>{!en && title.includes('：')?<>{title.split('：')[0]}：<wbr/><span>{title.split('：').slice(1).join('：')}</span></>:title}</h1>
+    <p class="intro">{summary}</p>
+    <div class="tools type-tools">
+      {a && <span>{a.kind[lang]} · {a.readTime[lang]}</span>}
+      <button class="utility" data-font="-1" aria-label={t('减小字号','Smaller type')}>A−</button>
+      <button class="utility" data-font="1" aria-label={t('放大字号','Larger type')}>A+</button>
+      <button class="utility" data-option="airy">{t('行距','Spacing')}</button>
+      <button class="utility" data-option="wide">{t('宽屏','Wide')}</button>
+      <button class="utility" data-option="focus">{t('专注阅读','Focus')}</button>
+      <button class="utility" data-share>{t('分享','Share')}</button>
+    </div>
+    <div class="essay-layout">
+      <aside>
+        {a && a.sections.map((part,i)=><a href={'#part-'+i}>0{i+1}　{part.title[lang]}</a>)}
+        <a href={root+'reading/'}>{t('我的阅读','My reading')} ↗</a>
+        <ReaderTools en={en}/>
+      </aside>
+      <div class="prose">
+        {a?a.sections.map((s,i)=><section id={'part-'+i}>
+          <h2>{s.title[lang]}</h2>
+          {s.paragraphs.map(p=><p>{p[lang]}</p>)}
+        </section>):fore.paragraphs[lang].map(p=><p>{p}</p>)}
+        <footer>
+          {a && <a href={root+'book/#book-chapter-'+chapter}>{t('关联章节 · 第','Related chapter · ')}{chapter}{t('章','')} ↗</a>}
+          <a href={book.publicationUrl}>{t('图书资料 · 清华大学出版社','Book details · Tsinghua University Press')} ↗</a>
+          <a href={root+'frontier/'+next.slug+'/'}>{t('延伸阅读','Read next')} · {next.title[lang]} →</a>
+        </footer>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+<script>
+  import {visit,attachReader,notify,tr} from '../client/library';
+  const el=document.querySelector<HTMLElement>('.essay')!;
+  const id=el.dataset.entry!;
+  visit(id);attachReader(el,id);
+  let size=18;
+  try{size=Math.min(26,Math.max(16,Number(localStorage.getItem('aidp.font'))||18))}catch{}
+  const apply=()=>el.style.setProperty('--size',size+'px');
+  apply();
+  el.querySelectorAll<HTMLButtonElement>('[data-font]').forEach(b=>b.onclick=()=>{
+    size=Math.min(26,Math.max(16,size+Number(b.dataset.font)));apply();
+    try{localStorage.setItem('aidp.font',String(size))}catch{}
+  });
+  el.querySelectorAll<HTMLButtonElement>('[data-option]').forEach(b=>{
+    const opt=b.dataset.option!;
+    const change=(on:boolean)=>{
+      document.body.classList.toggle('reader-'+opt,on);
+      b.setAttribute('aria-pressed',String(on));
+    };
+    try{change(opt!=='focus'&&localStorage.getItem('aidp.'+opt)==='1')}catch{}
+    b.onclick=()=>{
+      const on=b.getAttribute('aria-pressed')!=='true';change(on);
+      if(opt!=='focus')try{localStorage.setItem('aidp.'+opt,on?'1':'0')}catch{}
+    };
+  });
+  addEventListener('keydown',e=>{if(e.key==='Escape') el.querySelector<HTMLButtonElement>('[data-option=focus][aria-pressed=true]')?.click()});
+  el.querySelector<HTMLButtonElement>('[data-share]')!.onclick=async()=>{
+    try{
+      if(navigator.share) await navigator.share({title:document.title,url:location.href});
+      else {await navigator.clipboard.writeText(location.href);notify(tr('已复制链接','Link copied'))}
+    }catch(e){if(!(e instanceof Error && e.name==='AbortError'))prompt(tr('复制链接','Copy link'),location.href)}
+  };
+</script>

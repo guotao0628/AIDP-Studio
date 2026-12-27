@@ -3,6 +3,8 @@ import Header from '../components/Header.astro';
 import { book } from '../data/book';
 import { siteMeta } from '../data/site';
 import '../styles/global.css';
+import '../styles/edition.css';
+import '../styles/ui3.css';
 
 const { en = false, page = 'home', path = '', title, description } = Astro.props as {
   en?: boolean;
@@ -18,16 +20,16 @@ const zhHref = base + (cleanPath ? `${cleanPath}/` : '');
 const enHref = base + 'en/' + (cleanPath ? `${cleanPath}/` : '');
 const alternate = en ? zhHref : enHref;
 const siteRoot = Astro.site ?? new URL(siteMeta.siteUrl);
-const canonical = new URL(Astro.url.pathname, siteRoot).toString();
-const socialImage = new URL(base + 'cover-front.png', siteRoot).toString();
+const canonical = new URL(page==='materials'?base+'materials/agentic-ai-design-patterns/':en?enHref:zhHref, siteRoot).toString();
+const socialImage = new URL(base + (en?'art/share-en.png':'art/share-zh.png'), siteRoot).toString();
 const text = (zh: string, english: string) => (en ? english : zh);
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'WebSite',
-      name: title,
-      url: canonical,
+      name: siteMeta.name,
+      url: new URL(base,siteRoot).href,
       inLanguage: en ? 'en' : 'zh-CN',
       description,
     },
@@ -40,6 +42,15 @@ const structuredData = {
       inLanguage: 'zh-CN',
       url: book.publicationUrl,
     },
+    ...(['article','foreword'].includes(page)?[{
+      '@type':'Article',headline:title,description,image:socialImage,mainEntityOfPage:canonical,inLanguage:en?'en':'zh-CN'
+    }]:[]),
+    ...(page!=='home'?[{
+      '@type':'BreadcrumbList',
+      itemListElement:[{name:siteMeta.name,item:new URL(root,siteRoot).href},
+        ...(page==='article'?[{name:en?'Research':'前沿研究',item:new URL(root+'frontier/',siteRoot).href}]:[]),
+        {name:title,item:canonical}].map((entry,i)=>({'@type':'ListItem',position:i+1,...entry}))
+    }]:[]),
   ],
 };
 ---
@@ -48,49 +59,65 @@ const structuredData = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="theme-color" content="#06111f" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content={description} />
-    <meta name="robots" content="index,follow" />
+    <meta name="robots" content={['404','reading'].includes(page)?'noindex,follow':'index,follow'} />
     <meta name="author" content={book.maintainer} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content={siteMeta.name} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={['article','foreword'].includes(page)?'article':'website'} />
     <meta property="og:locale" content={en ? 'en_US' : 'zh_CN'} />
     <meta property="og:locale:alternate" content={en ? 'zh_CN' : 'en_US'} />
     <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={text('《大模型设计模式》封面','LLM Design Patterns book cover')} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="zh-CN" href={new URL(zhHref, siteRoot).toString()} />
+    {page!=='materials' && <> <link rel="alternate" hreflang="zh-CN" href={new URL(zhHref, siteRoot).toString()} />
     <link rel="alternate" hreflang="en" href={new URL(enHref, siteRoot).toString()} />
-    <link rel="alternate" hreflang="x-default" href={new URL(zhHref, siteRoot).toString()} />
+    <link rel="alternate" hreflang="x-default" href={new URL(zhHref, siteRoot).toString()} /></>}
     <link rel="alternate" type="application/rss+xml" href={base + (en ? 'en/' : '') + 'rss.xml'} title={en ? 'AIDP Studio RSS' : 'AIDP Studio RSS'} />
     <link rel="icon" type="image/svg+xml" href={base + 'mark.svg'} />
     <title>{title}</title>
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <script is:inline>
       (() => {
-        const saved = localStorage.getItem('llm-design-patterns-theme-v2');
-        document.documentElement.dataset.theme = saved || 'light';
+        let saved;
+        try { saved = localStorage.getItem('llm-design-patterns-theme-v2'); } catch {}
+        document.documentElement.dataset.theme = (['dark','light','paper'].includes(saved)?saved:null) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       })();
     </script>
   </head>
-  <body data-page={page}>
+  <body id="top" data-page={page}>
     <a class="skip-link" href="#main">{en ? 'Skip to content' : '跳到主要内容'}</a>
     <Header en={en} root={root} base={base} alternate={alternate} page={page} />
-    <div class="site-announcement" role="status">
-      <div class="wrap site-announcement-inner">
-        <span class="announcement-dot" aria-hidden="true"></span>
-        <strong>{text('官网 v' + siteMeta.version, 'Website v' + siteMeta.version)}</strong>
-        <span>{text('图书已出版 · 前沿持续更新 · AIDP Studio 规划中', 'Published book · frontier notes updated · AIDP Studio in planning')}</span>
-        <a href={root + 'updates/'}>{text('查看公开路线', 'View public roadmap')} <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
+    <script is:inline>
+      (() => {
+        const tag = document.querySelector('meta[name="theme-color"]');
+        const sync = () => tag.content = getComputedStyle(document.documentElement).getPropertyValue('--surface-1').trim();
+        new MutationObserver(sync).observe(document.documentElement, {attributes:true,attributeFilter:['data-theme']});
+        sync();
+      })();
+    </script>
+    <div id="notice" role="status" hidden></div>
+    <div class="read-line" aria-hidden="true"></div>
+    <dialog id="quick" aria-label={text('站内检索','Search the site')}>
+      <form action={root+'search/'}>
+        <label for="quick-q">{text('站内检索','Search the site')}</label>
+        <button type="button" class="utility" data-dismiss>{text('关闭','Close')} ×</button>
+        <input autofocus id="quick-q" name="q" type="search" required placeholder={text('搜索章节、设计模式和前沿文章','Search chapters, patterns and articles')}/>
+        <button class="button button-primary">{text('搜索','Search')} ↵</button>
+      </form>
+    </dialog>
+    {page==='home' && <div class="dock"><a href="#credits">{text('购买图书','Buy book')}</a><a href={root+'book/#book-contents'}>{text('浏览目录','Contents')}</a><button class="utility" data-hide aria-label={text('关闭','Close')}>×</button></div>}
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <a class="to-top" href="#top" aria-label={text('返回顶部','Back to top')}>↑</a>
     <footer class="site-footer">
       <div class="footer-grid wrap">
         <div class="footer-brand-block">
@@ -109,6 +136,12 @@ const structuredData = {
           <a href={root + 'faq/'}>FAQ</a>
           <a href={root + 'license/'}>{text('许可与边界', 'License and boundaries')}</a>
         </nav>
+        <nav class="footer-links extras">
+          <a href={base+'materials/agentic-ai-design-patterns/'}>{text('配套资料','Companion (中文)')}</a>
+          <a href={root+'rss.xml'}>RSS ↗</a>
+          <a href={alternate}>{en?'中文':'English'}</a>
+          <a href="#top">{text('返回顶部','Back to top')} ↑</a>
+        </nav>
         <div class="footer-contact">
           <span>{text('维护者', 'Maintainer')}：{en ? siteMeta.maintainerEn : siteMeta.maintainer}</span>
           <a href={`mailto:${siteMeta.contact}`}>{siteMeta.contact}</a>
@@ -123,12 +156,59 @@ const structuredData = {
       </div>
     </footer>
     <script>
-      const revealItems = document.querySelectorAll<HTMLElement>('[data-reveal]');
-      const observer = new IntersectionObserver(
-        (entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add('is-visible')),
-        { threshold: 0.12 },
-      );
-      revealItems.forEach((item) => observer.observe(item));
+      const dialog = document.querySelector<HTMLDialogElement>('#quick')!;
+      document.querySelector('.search-button')?.addEventListener('click',event=>{
+        if (event instanceof MouseEvent && (event.metaKey || event.ctrlKey)) return;
+        event.preventDefault(); dialog.showModal();
+      });
+      document.querySelector('[data-dismiss]')?.addEventListener('click',()=>dialog.close());
+      document.addEventListener('keydown',event=>{
+        if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==='k') {
+          event.preventDefault(); dialog.showModal();
+        }
+        if(event.key==='Escape' && !dialog.open) {
+          document.querySelector<HTMLButtonElement>('[data-menu-toggle][aria-expanded=true]')?.click();
+          document.querySelectorAll<HTMLDetailsElement>('[data-nav-group]').forEach(n=>n.open=false);
+        }
+      });
+      const dock = document.querySelector<HTMLElement>('.dock');
+      document.querySelector('[data-hide]')?.addEventListener('click',()=>dock?.remove());
+      const line = document.querySelector<HTMLElement>('.read-line')!;
+      function updateReading(){
+        const distance = document.documentElement.scrollHeight-innerHeight;
+        document.body.style.setProperty('--progress',(distance>0?scrollY/distance:0)*360+'deg');
+        line.style.transform = 'scaleX('+(distance>0 ? scrollY/distance : 0)+')';
+        document.body.classList.toggle('scrolled',scrollY>100);
+        dock?.classList.toggle('shown',scrollY>580 && scrollY<distance-650);
+      }
+      addEventListener('scroll',updateReading,{passive:true});
+      addEventListener('resize',updateReading);
+      updateReading();
+      const media = document.querySelectorAll<HTMLImageElement>('.guide-reader img,.issue img,.volume img');
+      const zoom=document.createElement('dialog');
+      zoom.className='zoom';
+      const close=document.createElement('button');
+      close.className='utility';close.textContent=document.documentElement.lang==='en'?'Close ×':'关闭 ×';
+      zoom.append(close);document.body.append(zoom);
+      zoom.onclick=()=>zoom.close();
+      media.forEach(img=>{
+        img.tabIndex=0;img.setAttribute('role','button');
+        img.setAttribute('aria-label',(document.documentElement.lang==='en'?'Zoom ':'放大查看 ')+img.alt);
+        img.onclick=()=>{
+          const full=new Image();full.src=img.src;full.alt=img.alt;
+          zoom.replaceChildren(close,full);zoom.showModal();
+        };
+        img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
+      });
+      document.querySelectorAll('pre').forEach(pre=>{
+        const copy=document.createElement('button');copy.className='utility';
+        copy.textContent=document.documentElement.lang==='en'?'Copy':'复制';
+        copy.onclick=async()=>{
+          try{await navigator.clipboard.writeText(pre.innerText);copy.textContent='✓'}
+          catch{prompt(copy.textContent||'',pre.innerText)}
+        };
+        pre.after(copy);
+      });
     </script>
   </body>
 </html>

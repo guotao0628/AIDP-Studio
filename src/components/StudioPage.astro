@@ -1,4 +1,5 @@
 ---
+import Glyph from './Glyph.astro';
 import ColumnPage from './ColumnPage.astro';
 import { pick } from '../data/book';
 import { studioModules } from '../data/platform';
@@ -18,6 +19,27 @@ const t = (zh: string, english: string) => (en ? english : zh);
   lede={t('AIDP Studio 是面向读者的实践工具链规划，服务于理解、复现实验、比较方案和进入真实项目。当前处于规划阶段。', 'AIDP Studio is a planned practice toolchain for readers: understand patterns, reproduce experiments, compare approaches and enter real projects. It is currently in planning.')}
   meta={t('规划中 · 桌面端 · CLI · 第三方库', 'In planning · desktop · CLI · libraries')}
 >
+  <div class="workbench">
+    <div class="window-title"><span>●　●　●</span> AIDP STUDIO　/　{t('概念演示 · 规划中','Concept preview · In planning')}</div>
+    <div class="tools">
+      {(['desktop','cli','library'] as const).map((name,i)=><button class="utility" data-product={i} aria-pressed={i===0}><Glyph name={name}/>{['Desktop','CLI','Library'][i]}</button>)}
+    </div>
+    <div data-screen>
+      <p>{t('设计模式实验 · 知识整合','Pattern study · Knowledge integration')}</p>
+      <div class="pipeline">{(en?['Question','Retrieval','Evidence','Response']:['提出问题','检索资料','核对证据','形成回答']).map((step,i)=><b><small>0{i+1}</small>{step}</b>)}</div>
+    </div>
+    <div data-screen hidden>
+      <label for="terminal">{t('模拟终端 · 输入 rag 或 agent','Simulated terminal · enter rag or agent')}</label>
+      <form id="shell"><span>❯</span><input id="terminal" autocomplete="off" value="rag" maxlength="24"/><button class="utility">{t('演示','Run')}</button></form>
+      <output id="log"></output>
+    </div>
+    <div data-screen hidden>
+      <p>{t('阅读示例 · Python 伪代码，不代表正式接口','Illustrative Python pseudocode · no published API')}</p>
+      <pre><code><span>for</span> source <span>in</span> documents:
+    <span>if</span> relevant(question, source):
+        evidence.append(source)</code></pre>
+    </div>
+  </div>
   <section class="column-section studio-principles-section">
     <div class="column-section-heading">
       <div>
@@ -42,8 +64,8 @@ const t = (zh: string, english: string) => (en ? english : zh);
       <p>{t('先理解模式，再进行实验，最后进入工程集成。', 'Understand the pattern, run the experiment, then integrate it into engineering work.')}</p>
     </div>
     <div class="studio-roadmap-grid">
-      {studioModules.map((module) => (
-        <article class="studio-roadmap-card">
+      {studioModules.map((module,i) => (
+        <article class="studio-roadmap-card" id={"surface-"+i}>
           <div class="studio-roadmap-card-top"><span>{module.index}</span><b>{t('规划中', 'IN PLANNING')}</b></div>
           <p class="studio-roadmap-label">{pick(module.label, locale)}</p>
           <h3>{pick(module.title, locale)}</h3>
@@ -95,6 +117,16 @@ const t = (zh: string, english: string) => (en ? english : zh);
 </ColumnPage>
 
 <script>
+  const buttons=document.querySelectorAll<HTMLButtonElement>('[data-product]');
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    buttons.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+    document.querySelectorAll<HTMLElement>('[data-screen]').forEach((el,j)=>el.hidden=i!==j);
+  });
+  document.getElementById('shell')!.onsubmit=e=>{
+    e.preventDefault();
+    const cmd=document.querySelector<HTMLInputElement>('#terminal')!.value.trim().toLowerCase();
+    document.getElementById('log')!.textContent=cmd==='rag'?'26 → 29　/　RAG':cmd==='agent'?'30　/　Agentic AI':'?　rag | agent';
+  };
   const demoForm = document.querySelector<HTMLFormElement>('#studio-demo-form');
   const demoInput = document.querySelector<HTMLInputElement>('#studio-demo-input');
   const demoTrace = document.querySelector<HTMLOListElement>('#studio-demo-trace');

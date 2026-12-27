@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {contents} from '../../data/contents';
+import {frontierArticles} from '../../data/frontier';
+export function getStaticPaths(){return [undefined,'en'].map(locale=>({params:{locale}}))}
+const en=Astro.params.locale==='en',lang=en?'en':'zh';
+const t=(zh:string,us:string)=>en?us:zh;
+const entries=[
+ ...contents.flatMap(p=>p.chapters.map(c=>({id:'book-chapter-'+c.number,title:c.number.padStart(2,'0')+'　'+c.title[lang],href:'../book/#book-chapter-'+c.number}))),
+ ...frontierArticles.map(a=>({id:'article-'+a.slug,title:a.title[lang],href:'../frontier/'+a.slug+'/'})),
+ {id:'foreword',title:t('推荐序','Foreword'),href:'../foreword/'}
+];
+---
+<BaseLayout en={en} page="reading" path="reading" title={t('我的阅读','My reading')+' · AIDP Studio'} description={t('管理阅读计划、收藏与本地笔记','Manage reading progress, saved items and personal notes.')}>
+  <section class="wrap desk">
+    <p class="eyebrow">AIDP　/　READING ROOM</p>
+    <h1>{t('我的阅读','My reading')}</h1>
+    <p>{t('记录只保存在本浏览器。更换设备或清除浏览器数据前，请导出备份。','Stored in this browser only. Export before changing devices or clearing browser data.')}</p>
+    <div class="goal">
+      <strong id="completion"></strong><progress max="30" value="0" aria-label={t('章节进度','Chapter progress')}></progress>
+      <label>{t('阅读目标（章）','Goal (chapters)')} <input id="target" type="number" min="1" max="30"/></label>
+      <span id="remaining"></span>
+    </div>
+    <nav class="tools filters">
+      {(en?['All','Saved','History','Notes','To read','Reading','Read']:['全部','收藏','最近阅读','笔记','待读','在读','已读']).map((label,i)=><button class="utility" data-filter={i}>{label}</button>)}
+    </nav>
+    <div id="library">
+      {entries.map(e=><div class="row" data-id={e.id}>
+        <a href={e.href}>{e.title}</a><time></time>
+        <select aria-label={e.title}>{(en?['To read','Reading','Read']:['待读','在读','已读']).map((label,i)=><option value={i}>{label}</option>)}</select>
+        <button class="utility" aria-label={t('收藏','Save')+' '+e.title}>☆</button>
+        <p></p>
+      </div>)}
+    </div>
+    <p id="none" hidden>{t('此处暂无记录。','No items yet.')}</p>
+    <div class="tools backups">
+      <button class="utility" id="backup">{t('导出阅读数据','Export JSON')}</button>
+      <button class="utility" id="notes">{t('导出笔记 · Markdown','Export Markdown')}</button>
+      <button class="utility" id="restore">{t('导入备份','Import JSON')}</button>
+      <input type="file" accept=".json" id="file" hidden/>
+      <button class="utility" id="clear">{t('清除阅读记录','Clear reading data')}</button>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+ import {library,item,persist,validate,notify,tr} from '../../client/library';
+ const rows=[...document.querySelectorAll<HTMLElement>('#library .row')];
+ const goal=document.querySelector<HTMLInputElement>('#target')!;
+ const filters=[...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+ let active=0;
+ function draw(){
+   const done=rows.slice(0,30).filter(r=>item(r.dataset.id!).status===2).length;
+   goal.value=String(library.goal);
+   document.querySelector('progress')!.value=done;
+   document.getElementById('completion')!.textContent=done+' / 30 · '+Math.round(done/30*100)+'%';
+   const n=library.goal-done;
+   document.getElementById('remaining')!.textContent=n>0?tr('还差 '+n+' 章',n+' to go'):tr('已完成目标','Goal met');
+   filters.forEach((b,i)=>b.setAttribute('aria-pressed',String(active===i)));
+   rows.forEach((row,i)=>{
+     const v=item(row.dataset.id!);
+     row.hidden=![true,v.saved,v.visited,v.note.trim(),v.status===0,v.status===1,v.status===2][active];
+     row.style.order=String(active===2?rows.filter(r=>item(r.dataset.id!).visited>v.visited).length:i);
+     row.querySelector('time')!.textContent=v.visited?new Date(v.visited).toLocaleString():'';
+     row.querySelector('select')!.value=String(v.status);
+     const b=row.querySelector('button')!;
+     b.textContent=v.saved?'★':'☆';
+     b.setAttribute('aria-pressed',String(v.saved));
+     row.querySelector('p')!.textContent=v.note;
+   });
+   document.getElementById('none')!.hidden=rows.some(r=>!r.hidden);
+ }
+ rows.forEach(row=>{
+   const id=row.dataset.id!;
+   const select=row.querySelector('select')!;
+   select.onchange=()=>{item(id).status=Number(select.value);persist();draw()};
+   row.querySelector('button')!.onclick=()=>{item(id).saved=!item(id).saved;persist();draw()};
+ });
+ goal.onchange=()=>{if(goal.value&&goal.checkValidity()){library.goal=Number(goal.value);persist()}draw()};
+ filters.forEach((b,i)=>b.onclick=()=>{active=i;draw()});
+ function download(name:string,text:string){
+   const a=document.createElement('a');
+   a.download='aidp.'+name;
+   a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ }
+ document.getElementById('backup')!.onclick=()=>download('json',JSON.stringify(library,null,2));
+ document.getElementById('notes')!.onclick=()=>download('md',rows.map(r=>{
+   const note=item(r.dataset.id!).note;
+   return note?'## '+r.querySelector('a')!.textContent+'\n\n'+note+'\n\n':'';
+ }).join(''));
+ const file=document.querySelector<HTMLInputElement>('#file')!;
+ document.getElementById('restore')!.onclick=()=>file.click();
+ file.onchange=async()=>{
+   const f=file.files?.[0];file.value='';
+   if(!f)return;
+   try{
+     if(f.size>3000000)throw Error();
+     const next=validate(JSON.parse(await f.text()));
+     if(Object.keys(next.items).some(id=>!rows.some(r=>r.dataset.id===id)))throw Error();
+     if(confirm(tr('用备份替换当前阅读数据？','Replace current reading data?'))&&persist(next)){
+       localStorage.removeItem('aidp.last');draw();notify(tr('导入成功','Imported'));
+     }
+   }catch{notify(tr('备份格式无效','Invalid backup'))}
+ };
+ document.getElementById('clear')!.onclick=()=>{
+   if(confirm(tr('清除本地进度、笔记和收藏？此操作无法撤销。','Delete local progress, notes and saved items permanently?'))&&persist({items:{},goal:30})){
+     localStorage.removeItem('aidp.last');active=0;draw();
+   }
+ };
+ draw();
+</script>

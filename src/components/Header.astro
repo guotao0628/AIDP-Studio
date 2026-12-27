@@ -1,4 +1,5 @@
 ---
+import Glyph from './Glyph.astro';
 import { publicNav } from '../data/site';
 
 const { en, root, base, alternate, page } = Astro.props as {
@@ -9,10 +10,9 @@ const { en, root, base, alternate, page } = Astro.props as {
   page: string;
 };
 const labels = en
-  ? { mission: 'Overview', chapters: 'The book', search: 'Search', lang: '中文', materials: 'Companion' }
-  : { mission: '总览', chapters: '图书', search: '站内检索', lang: 'EN', materials: '配套资料' };
+  ? { mission: 'Home', chapters: 'Book', search: 'Search', lang: '中文', materials: 'Companion' }
+  : { mission: '首页', chapters: '图书', search: '站内检索', lang: 'EN', materials: '配套资料' };
 const navigation = en ? publicNav.en : publicNav.zh;
-const patternsActive = page === 'patterns' || page === 'frontier';
 const practiceActive = page === 'studio' || page === 'materials';
 const infoActive = page === 'updates' || page === 'faq' || page === 'license';
 ---
@@ -23,16 +23,12 @@ const infoActive = page === 'updates' || page === 'faq' || page === 'license';
       <span class="brand-name">AIDP <strong>Studio</strong><small>LLM DESIGN PATTERNS</small></span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label={en ? 'Main navigation' : '主导航'}>
-      <a href={root + '#mission'} class={page === 'home' ? 'list-active' : undefined}>{labels.mission}</a>
+      <a href={root} class={page === 'home' ? 'list-active' : undefined}>{labels.mission}</a>
+      <a class="room-mobile" href={root+'reading/'}>{en?'My reading':'我的阅读'}</a>
       <a href={root + 'book/'} class={page === 'book' ? 'list-active' : undefined}>{labels.chapters}</a>
 
-      <details class="nav-group" data-nav-group>
-        <summary class:list={{ 'list-active': patternsActive }}>{navigation.patterns}</summary>
-        <div class="nav-menu">
-          <a href={root + 'patterns/'} class={page === 'patterns' ? 'list-active' : undefined}>{en ? 'Design patterns' : '设计模式'}</a>
-          <a href={root + 'frontier/'} class={page === 'frontier' ? 'list-active' : undefined}>{en ? 'Frontier research' : '前沿研究'}</a>
-        </div>
-      </details>
+      <a href={root+'patterns/'} class:list={{'list-active':page==='patterns'}}>{en?'Patterns':'设计模式'}</a>
+      <a href={root+'frontier/'} class:list={{'list-active':['article','frontier'].includes(page)}}>{en?'Research':'技术前沿'}</a>
 
       <details class="nav-group" data-nav-group>
         <summary class:list={{ 'list-active': practiceActive }}>{navigation.practice}</summary>
@@ -43,7 +39,7 @@ const infoActive = page === 'updates' || page === 'faq' || page === 'license';
       </details>
 
       <details class="nav-group" data-nav-group>
-        <summary class:list={{ 'list-active': infoActive }}>{navigation.info}</summary>
+        <summary class:list={{ 'list-active': infoActive }}>{en?'About':navigation.info}</summary>
         <div class="nav-menu">
           <a href={root + 'updates/'} class={page === 'updates' ? 'list-active' : undefined}>{navigation.updates}</a>
           <a href={root + 'faq/'} class={page === 'faq' ? 'list-active' : undefined}>{navigation.faq}</a>
@@ -52,12 +48,14 @@ const infoActive = page === 'updates' || page === 'faq' || page === 'license';
       </details>
     </nav>
     <div class="header-actions">
-      <a class={`search-button${page === 'search' ? ' list-active' : ''}`} href={root + 'search/'} aria-label={labels.search}>{labels.search}</a>
+      <a class="room-link" href={root+'reading/'} title={en?'My reading':'我的阅读'} aria-label={en?'My reading':'我的阅读'}><Glyph name="book"/></a>
+      <a class={`search-button${page === 'search' ? ' list-active' : ''}`} href={root + 'search/'} aria-label={labels.search}><Glyph name="search"/><kbd>Ctrl K</kbd></a>
       <button class="theme-button" type="button" data-theme-toggle aria-label={en ? 'Toggle theme' : '切换主题'}>
         <span aria-hidden="true">◐</span>
         <span class="theme-label">{en ? 'Theme' : '主题'}</span>
       </button>
       <a class="language-button" href={alternate} aria-label={en ? '切换至中文' : 'Switch to English'}>{labels.lang}</a>
+      <a class="nav-buy" href={root+'#credits'}>{en?'Buy book':'购买图书'}</a>
       <button class="menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="main-nav" aria-label={en ? 'Open menu' : '打开菜单'}>
         <span></span><span></span>
       </button>
@@ -69,10 +67,22 @@ const infoActive = page === 'updates' || page === 'faq' || page === 'license';
   const menuButton = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const navigation = document.querySelector<HTMLElement>('#main-nav');
   const navGroups = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-nav-group]'));
+  function describeTheme(){
+    if(!themeButton)return;
+    const theme=document.documentElement.dataset.theme;
+    const i=theme==='dark'?1:theme==='paper'?2:0;
+    const names=document.documentElement.lang==='en'?['Light','Dark','Paper']:['浅色','深色','纸张'];
+    themeButton.title=names[i]+' → '+names[(i+1)%3];
+    themeButton.setAttribute('aria-label',themeButton.title);
+    themeButton.querySelector('span')!.textContent=['◐','☾','☼'][i];
+  }
+  describeTheme();
   themeButton?.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    const current=document.documentElement.dataset.theme;
+    const next=current==='light'?'dark':current==='dark'?'paper':'light';
     document.documentElement.dataset.theme = next;
-    localStorage.setItem('llm-design-patterns-theme-v2', next);
+    describeTheme();
+    try { localStorage.setItem('llm-design-patterns-theme-v2', next); } catch {}
   });
   menuButton?.addEventListener('click', () => {
     const open = navigation?.classList.toggle('is-open') ?? false;
@@ -87,6 +97,10 @@ const infoActive = page === 'updates' || page === 'faq' || page === 'license';
     if (group.open) navGroups.filter((item) => item !== group).forEach((item) => { item.open = false; });
   }));
   document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && !event.target.closest('.site-header')) {
+      navigation?.classList.remove('is-open');
+      menuButton?.setAttribute('aria-expanded','false');
+    }
     if (!(event.target instanceof Element) || event.target.closest('.nav-group')) return;
     navGroups.forEach((group) => { group.open = false; });
   });
